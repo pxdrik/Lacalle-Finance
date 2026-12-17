@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Lock, AlertCircle, CheckCircle2 } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
-import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_INPUT, EASE_OUT, SUCCESS, ERROR, PRESS_SCALE, SUCCESS_SURFACE, DANGER_SURFACE, tint, PALETTES, onAccent } from "../lib/theme";
+import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_INPUT, EASE_OUT, SUCCESS, ERROR, PRESS_SCALE, SUCCESS_SURFACE, DANGER_SURFACE, tint, ACCENT, onAccent } from "../lib/theme";
 import { FinanceMark } from "./Brand";
 import { Segmented, VISUALLY_HIDDEN } from "./ui";
 import { checkNewPassword } from "../lib/authRecovery";
@@ -211,7 +211,7 @@ export default function AuthScreen({ onLogin }) {
 }
 
 const labelStyle = { display: "block", fontSize: 12, color: TX2, marginBottom: 6, fontWeight: 500 };
-const primaryStyle = { width: "100%", height: 48, borderRadius: R_BTN, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600, marginTop: 4, background: PALETTES.royal.base, color: onAccent(PALETTES.royal.base) };
+const primaryStyle = { width: "100%", height: 48, borderRadius: R_BTN, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600, marginTop: 4, background: ACCENT, color: onAccent(ACCENT) };
 const linkStyle = { background: "none", border: "none", color: TX2, fontSize: 13, cursor: "pointer", textAlign: "center", minHeight: 44, textDecoration: "underline", textUnderlineOffset: 3 };
 
 /** Aviso de erro ou de informação: superfície do estado e texto na cor dele (padrão do Life). */
