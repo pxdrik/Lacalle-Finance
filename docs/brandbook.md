@@ -333,6 +333,21 @@ Implementada a partir do protótipo aprovado, na branch `melhorias-auditoria`.
 
 ---
 
+## Redesign de 17/12/2026: o mesmo padrão do Life
+
+Protótipo aprovado pelo Pedro ("LaCalle Finance · protótipo do redesign"), com uma única
+mudança: **o dourado continua o padrão**. Valem as regras do "Redesign v2" do brandbook do Life:
+
+- **Base escura** igual à do Life (`palette.js`): fundo `#080B0B`, chrome `#111716` (cabeçalho,
+  barra inferior, lateral), cartão `#1A211F`, elevado `#222B28`. O tema claro não mudou.
+- **Gradientes** só no topo do fundo (preso à página, não acompanha a rolagem), no botão primário,
+  na pílula selecionada, no quadrado dos ícones e nos anéis. **Cartões chapados.** São calculados do
+  acento escolhido no Perfil (`accentGradient`, `pillGradient`, `tileGradient`, `topGlow` em
+  `theme.js`), então valem nas sete cores, não só no dourado.
+- **Barra inferior flutuante** (66 de altura, 12 das bordas, cantos de 24), sem `backdrop-filter`.
+- **Pílulas** de 32 (`Segmented`), **ícone de página** em quadrado de 44, **Mais como tela**, metas
+  com anel de progresso, transações com o ícone da categoria.
+
 ## Lacunas conhecidas
 
 - **QA no navegador feito em 10/09/2026** (conta real do Pedro em produção),

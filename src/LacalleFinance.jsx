@@ -1844,6 +1844,13 @@ function MainApp({user,setUser}){
           .home-hero-num b{font-size:13px;}
           .home-hero-num span{font-size:11px;}
         }
+        /* Em telefone estreito os três valores ("R$ 14.636,00" em mono) não cabem lado a
+           lado e se encavalavam: viram três linhas, rótulo à esquerda e valor à direita. */
+        @media(max-width:360px){
+          .home-hero{grid-template-columns:minmax(0,1fr);}
+          .home-hero-num{flex-direction:row;justify-content:space-between;align-items:baseline;gap:8px;}
+          .home-hero-num b{font-size:14px;}
+        }
         @media(max-width:760px){
           .only-desktop{display:none;}
           .only-mobile{display:block;}
