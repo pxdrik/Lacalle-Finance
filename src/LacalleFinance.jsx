@@ -109,7 +109,7 @@ import WishesTab from "./components/WishesTab";
 import TransactionsTab from "./components/TransactionsTab";
 import PlannedTab from "./components/PlannedTab";
 import PlanningTab from "./components/PlanningTab";
-import { BG, CARD, BD, BD2, TX, TX2, TX3, GOLD, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_MD, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, ON_ACCENT, tint, BLUE } from "./lib/theme";
+import { BG, CARD, BD, BD2, TX, TX2, TX3, GOLD, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, ON_ACCENT, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, C2 } from "./lib/theme";
 import { Card, Modal, CategoryIcon, AnimatedValue, InsightCard, Btn, BtnGhost, MoneyInput, toDecimalStr, DECISION_STATUS_COLOR, ProgressBar, LaCalleReveal, Comparison, EmptyState, TabPanel, DensityToggle, Segmented, IconButton, PageHeader, SectionTitle, Field } from "./components/ui";
 import { DensityProvider } from "./lib/density";
 import { parseNum, roundMoney, validateAmount, validateDate, validateText, validateInt, firstError, DATE_MIN, DATE_MAX, MAX_NOTES_LEN, MAX_PARCELAS } from "./lib/validation";
@@ -124,9 +124,7 @@ import { parseCsvLine, csvRowToTx, buildTxCsv } from "./lib/csv";
 import { formatDay, formatDayTitle } from "./lib/dates";
 import { removeTxFromInstallments, restoreTxToInstallments } from "./lib/installmentSync";
 import { wishToPlannedPayload, plannedToWishPayload } from "./lib/wishPlannedTransfer";
-import {
-  TrendingUp, CreditCard, Calendar, Sparkles, Repeat, Undo2, Tag, Settings, LogOut, Search, X, Plus, Trash2, Upload, Download, AlertTriangle, ArrowUpCircle, ArrowDownCircle, LayoutDashboard, Receipt, PiggyBank, Cloud, CloudOff, Loader2, RefreshCw, CheckCircle2, AlertCircle, Info, Trophy, CalendarDays, Bell, Target, MoreHorizontal, ChevronRight
-} from "lucide-react";
+import { TrendingUp, CreditCard, Calendar, Sparkles, Repeat, Undo2, Tag, Settings, LogOut, Search, X, Plus, Trash2, Upload, Download, AlertTriangle, ArrowUpCircle, ArrowDownCircle, LayoutDashboard, Receipt, PiggyBank, Cloud, CloudOff, Loader2, RefreshCw, CheckCircle2, AlertCircle, Info, Trophy, CalendarDays, Bell, Target, ChevronRight, Menu } from "lucide-react";
 
 const CATS=["Lazer","Alimentação","Transporte","Desejos","Roupas","Tecnologia","Saude / Cuidados Pessoais","Educação","Salario / Entradas","Outros","Investimento","Assinaturas","Rembolsos","Presentes"];
 // Cores das categorias: tons claros no escuro, um degrau mais escuros no claro (palette.js).
@@ -207,7 +205,6 @@ function MainApp({user,setUser}){
   const [revealActive,setRevealActive]=useState(true);
   const [syncStatus,setSyncStatus]=useState("loading");
   const [tab,setTab]=useState("dashboard");
-  const [showMore,setShowMore]=useState(false);
   // ---- Contas bancárias ----
   // Lançamentos, previstos e parcelamentos guardam `account` (id da conta);
   // sem o campo, são da conta "principal" (tudo que existia antes das contas).
@@ -1647,7 +1644,7 @@ function MainApp({user,setUser}){
       </details>
       {/* O botão parece inativo quando falta algo, mas não usa `disabled`: o
           clique sempre roda a validação, que diz exatamente o que falta. */}
-      <button type="button" onClick={quickAdd} disabled={isSubmittingTx} aria-disabled={!canAdd} aria-busy={isSubmittingTx} style={{width:"100%",height:48,borderRadius:R_BTN,border:"none",cursor:isSubmittingTx?"default":"pointer",fontSize:14,fontWeight:600,background:!canAdd?MUTED:accent,color:!canAdd?TX2:ON_ACCENT,opacity:isSubmittingTx?0.7:1}}>
+      <button type="button" onClick={quickAdd} disabled={isSubmittingTx} aria-disabled={!canAdd} aria-busy={isSubmittingTx} style={{width:"100%",height:48,borderRadius:R_BTN,border:"none",cursor:isSubmittingTx?"default":"pointer",fontSize:14,fontWeight:600,backgroundColor:!canAdd?MUTED:accent,backgroundImage:!canAdd?"none":accentGradient(accent),color:!canAdd?TX2:ON_ACCENT,opacity:isSubmittingTx?0.7:1}}>
         {isSubmittingTx?"Adicionando...":isEditing?"Salvar alterações":qaCat==="Investimento"?`Adicionar ${qaInvTipo.toLowerCase()}`:`Adicionar ${qaType}`}
       </button>
     </div>
@@ -1662,7 +1659,7 @@ function MainApp({user,setUser}){
     {id:"installments",label:"Parcelas",icon:CreditCard,group:"Planejamento",hint:"Compras parceladas em andamento"},
   ];
   const navGroups=["Dia a dia","Planejamento"];
-  const goTab=id=>{setTab(id);setShowMore(false);};
+  const goTab=id=>{setTab(id);};
   const instToDelete=delInstId?installments.find(i=>i.id===delInstId):null;
   const instTxCount=instToDelete?instToDelete.txIds.filter(id=>txMap.has(id)).length:0;
 
@@ -1687,7 +1684,7 @@ function MainApp({user,setUser}){
     <AccentContext.Provider value={accent}>
     <DensityProvider>
     {revealActive&&<LaCalleReveal duration={1000} onDone={()=>setRevealActive(false)}/>}
-    <div style={{background:BG,minHeight:"100vh",color:TX,fontFamily:"'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif",overflowX:"hidden"}}>
+    <div style={{backgroundColor:BG,backgroundImage:topGlow(accent),backgroundRepeat:"no-repeat",backgroundSize:"100% 100vh",minHeight:"100vh",color:TX,fontFamily:"'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif",overflowX:"hidden"}}>
       <style>{`
         *{box-sizing:border-box;}
         html,body{overflow-x:hidden;max-width:100vw;}
@@ -1704,7 +1701,7 @@ function MainApp({user,setUser}){
         button:focus-visible{outline:2px solid ${accent}90;outline-offset:2px;}
         a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid ${accent}90;outline-offset:2px;}
         .fc-card{transition:border-color .2s ease, box-shadow .2s ease, transform .2s ease;}
-        .fc-card:hover{border-color:${BD2};box-shadow:${SH_MD};}
+        .fc-card:hover{border-color:${BD2};}
         .chip-btn:hover{background:${HOVER}66 !important;}
         @keyframes spin{to{transform:rotate(360deg)}}
         .spin{animation:spin 1s linear infinite;}
@@ -1776,7 +1773,7 @@ function MainApp({user,setUser}){
            Computador (> 760px): barra lateral fixa de 240px com os destinos em
            dois grupos e o marcador de 3px do item atual (sidebar do Life).
            Celular: cabeçalho com a assinatura, barra de baixo com 5 destinos. */
-        .side-nav{position:fixed;top:0;bottom:0;left:0;width:240px;display:flex;flex-direction:column;background:${CARD};border-right:1px solid ${BD};z-index:200;}
+        .side-nav{position:fixed;top:0;bottom:0;left:0;width:240px;display:flex;flex-direction:column;background:${HDR};border-right:1px solid ${BD};z-index:200;}
         .side-logo{height:64px;display:flex;align-items:center;padding:0 20px;border-bottom:1px solid ${BD};flex-shrink:0;}
         .side-groups{flex:1;overflow-y:auto;padding:12px;}
         .side-group-title{padding:20px 12px 8px;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:${TX3};}
@@ -1789,7 +1786,7 @@ function MainApp({user,setUser}){
         .side-avatar{position:relative;width:32px;height:32px;border-radius:50%;background:${MUTED};color:${TX2};border:none;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
         .side-avatar::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);}
         .app-main{margin-left:240px;min-width:0;}
-        .app-header{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 32px;padding-top:env(safe-area-inset-top);border-bottom:1px solid ${BD};background:${BG};}
+        .app-header{display:flex;align-items:center;gap:12px;min-height:56px;padding:0 32px;padding-top:env(safe-area-inset-top);border-bottom:1px solid ${BD};background:${HDR};}
         .hdr-sig{display:none;}
         .hdr-sync{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:12px;color:${TX3};}
         .hdr-actions{display:flex;align-items:center;gap:4px;flex-shrink:0;}
@@ -1804,8 +1801,9 @@ function MainApp({user,setUser}){
         .hdr-account-wrap{display:flex;align-items:center;gap:10px;min-width:0;flex:0 1 auto;}
         .hdr-account{min-width:0;flex:0 1 auto;max-width:180px;height:36px;padding:0 10px;border-radius:${R_BTN}px;border:1px solid ${BD2};background:${CARD};color:${TX};font-size:13px;font-weight:600;cursor:pointer;}
         .bottom-nav{display:none;}
+        .bottom-scrim{display:none;}
         .only-mobile{display:none;}
-        .home-hero{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:20px;align-items:center;background:${CARD};border:1px solid ${BD};border-left:3px solid ${accent};border-radius:${R_CARD}px;padding:20px 20px 20px 28px;}
+        .home-hero{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,1fr));gap:20px;align-items:center;background:${CARD};border:1px solid ${BD};border-radius:${R_CARD}px;padding:20px;}
         .home-metric{font-size:36px;line-height:1.1;letter-spacing:-0.02em;font-weight:600;margin-top:6px;white-space:nowrap;}
         .home-hero-num{position:relative;display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;background:none;border:none;border-left:1px solid ${BD};padding:4px 0 4px 20px;cursor:pointer;min-width:0;color:${TX};}
         .home-hero-num span{font-size:12px;color:${TX3};}
@@ -1840,7 +1838,7 @@ function MainApp({user,setUser}){
         .qa-more[open] summary svg{transform:rotate(90deg);}
         @media(max-width:1100px){
           .home-grid{grid-template-columns:minmax(0,1fr);}
-          .home-hero{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px 16px 16px 24px;}
+          .home-hero{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:16px;}
           .home-hero-main{grid-column:1 / -1;padding-bottom:12px;border-bottom:1px solid ${BD};margin-bottom:4px;}
           .home-hero-num{border-left:none;padding:4px 0;}
           .home-hero-num b{font-size:13px;}
@@ -1853,6 +1851,8 @@ function MainApp({user,setUser}){
         }
         .more-row{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:none;background:none;border-radius:${R_BTN}px;text-align:left;cursor:pointer;color:${TX};}
         .more-row:hover{background:${MUTED};filter:none !important;}
+        .more-list .more-row{border-radius:0;padding:12px 16px;border-bottom:1px solid ${BD};min-height:56px;}
+        .more-list .more-row:last-child{border-bottom:none;}
         .more-t{display:block;font-size:14px;font-weight:500;}
         .more-h{display:block;font-size:12px;color:${TX3};}
         @media(max-width:760px){
@@ -1869,15 +1869,18 @@ function MainApp({user,setUser}){
           .hdr-avatar{display:flex;}
           .hdr-add-label{display:none;}
           .hdr-add-bank{padding:0 10px;}
-          .main-content{padding:20px 16px calc(84px + env(safe-area-inset-bottom)) !important;}
-          .toast-wrap{bottom:calc(84px + env(safe-area-inset-bottom)) !important;}
+          .main-content{padding:20px 16px calc(106px + env(safe-area-inset-bottom)) !important;}
+          .toast-wrap{bottom:calc(106px + env(safe-area-inset-bottom)) !important;}
           /* fundo sólido no tom da marca (o azul-marinho antigo sobrava aqui);
              sólido porque desfoque com posição fixa falha no WebKit */
-          .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:250;background:${BG};border-top:1px solid ${BD};padding:4px 4px env(safe-area-inset-bottom);}
-          .bottom-nav-btn{background:none;border:none;cursor:pointer;min-width:0;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:${TX3};padding:4px 0;}
+          /* Barra flutuante do redesign: 12 px das bordas, cantos de 24, sem backdrop-filter (some no iOS). */
+          .bottom-scrim{display:block;position:fixed;left:0;right:0;bottom:0;height:calc(112px + env(safe-area-inset-bottom));z-index:240;pointer-events:none;background:linear-gradient(to top,${BG} 45%,transparent);}
+          .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));height:66px;z-index:250;background:${HDR};border:1px solid ${BD};border-radius:24px;box-shadow:0 8px 24px rgba(0,0,0,0.35);padding:6px;}
+          @media(max-width:360px){.bottom-nav{left:6px;right:6px;padding:6px 0;}}
+          .bottom-nav-btn{background:none;border:none;cursor:pointer;min-width:0;min-height:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:${TX3};padding:4px 0;}
           .bottom-nav-btn[aria-current="page"]{color:${accentText(accent)};}
-          .bottom-nav-ico{display:flex;align-items:center;justify-content:center;width:44px;height:26px;border-radius:999px;transition:background .25s ease;}
-          .bottom-nav-btn[aria-current="page"] .bottom-nav-ico{background:${accentSurface(accent)};}
+          .bottom-nav-ico{display:flex;align-items:center;justify-content:center;width:44px;height:28px;border-radius:999px;transition:background .25s ease;}
+          .bottom-nav-btn[aria-current="page"] .bottom-nav-ico{background-color:${accentSurface(accent)};background-image:${pillGradient(accent)};box-shadow:inset 0 0 0 1px ${accent}8c;}
           .bottom-nav-lbl{font-size:11px;font-weight:600;line-height:1;max-width:100%;white-space:nowrap;}
         }
         @media(max-width:380px){
@@ -2466,6 +2469,7 @@ function MainApp({user,setUser}){
       )}
 
       {/* ---- Barra de baixo (celular) ---- */}
+      <div aria-hidden="true" className="bottom-scrim"/>
       <nav className="bottom-nav" aria-label="Seções no celular">
         {appTabs.filter(t=>t.mobile).map(t=>{const Ic=t.icon;const on=tab===t.id;return(
           <button key={t.id} type="button" onClick={()=>goTab(t.id)} aria-current={on?"page":undefined} className="bottom-nav-btn">
@@ -2474,40 +2478,48 @@ function MainApp({user,setUser}){
           </button>
         );})}
         {(()=>{const on=appTabs.some(t=>!t.mobile&&t.id===tab);return(
-          <button type="button" onClick={()=>setShowMore(true)} aria-current={on?"page":undefined} aria-haspopup="dialog" className="bottom-nav-btn">
-            <span className="bottom-nav-ico"><MoreHorizontal size={20} aria-hidden="true"/></span>
+          <button type="button" onClick={()=>goTab("more")} aria-current={on||tab==="more"?"page":undefined} className="bottom-nav-btn">
+            <span className="bottom-nav-ico"><Menu size={20} aria-hidden="true"/></span>
             <span className="bottom-nav-lbl">Mais</span>
           </button>
         );})()}
       </nav>
-      {showMore&&(
-        <Modal align="sheet" onClose={()=>setShowMore(false)} maxWidth={560} padding={16} label="Mais">
-          <div style={{width:36,height:4,borderRadius:4,background:BD2,margin:"0 auto 14px"}} aria-hidden="true"/>
-          {appTabs.filter(t=>!t.mobile).map(t=>{const Ic=t.icon;return(
+      {/* A região principal (auditoria de 09/10/2026): sem ela, quem usa leitor de tela não tinha como pular direto para o conteúdo. */}
+      <main key={tab} className="main-content" style={{padding:"28px 32px",maxWidth:1600,margin:"0 auto",animation:`fadeIn .35s ${EASE_OUT}`}}>
+        {/* A tela Mais (redesign de 17/12/2026): cartão de perfil, lista com
+            divisórias e "Sair". Era uma folha sobre outra tela. */}
+        {tab==="more"&&(
+          <div style={{display:"flex",flexDirection:"column",gap:16}}>
+            <PageHeader icon={Menu} title="Mais"/>
+            <button type="button" onClick={()=>setShowProfile(true)} aria-label="Abrir o perfil" style={{display:"flex",alignItems:"center",gap:14,width:"100%",textAlign:"left",background:CARD,border:`1px solid ${BD}`,borderRadius:R_CARD,padding:16,cursor:"pointer",color:TX}}>
+              <span aria-hidden="true" style={{width:52,height:52,borderRadius:"50%",background:C2,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,fontWeight:600,flexShrink:0}}>{(user.name||"?").charAt(0).toUpperCase()}</span>
+              <span style={{flex:1,minWidth:0}}><span style={{display:"block",fontSize:16,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.name}</span><span style={{display:"block",fontSize:12,color:TX3}}>{walletName}</span></span>
+              <ChevronRight size={16} color={TX3} aria-hidden="true"/>
+            </button>
+            <div className="more-list" style={{background:CARD,border:`1px solid ${BD}`,borderRadius:R_CARD,overflow:"hidden"}}>
+              {appTabs.filter(t=>!t.mobile).map(t=>{const Ic=t.icon;return(
             <button key={t.id} type="button" className="more-row" onClick={()=>goTab(t.id)} aria-current={tab===t.id?"page":undefined}>
               <Ic size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">{t.label}</span><span className="more-h">{t.hint}</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
             </button>
           );})}
-          <button type="button" className="more-row" onClick={()=>{setShowMore(false);undo();}} disabled={historyLen===0} style={{opacity:historyLen?1:0.5,cursor:historyLen?"pointer":"not-allowed"}}>
+          <button type="button" className="more-row" onClick={()=>{undo();}} disabled={historyLen===0} style={{opacity:historyLen?1:0.5,cursor:historyLen?"pointer":"not-allowed"}}>
             <Undo2 size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">Desfazer</span><span className="more-h">{historyLen?`${historyLen} ${historyLen===1?"passo":"passos"} para voltar`:"Nada para desfazer"}</span></span>
           </button>
-          <button type="button" className="more-row" onClick={()=>{setShowMore(false);retrySave();}}>
+          <button type="button" className="more-row" onClick={()=>{retrySave();}}>
             <RefreshCw size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">Salvar agora</span><span className="more-h">{{saved:"Tudo sincronizado",saving:"Salvando…",loading:"Carregando…",offline:"Salvo neste aparelho, falta a nuvem",error:"Erro ao salvar: tentar de novo"}[syncStatus]||""}</span></span>
           </button>
-          <button type="button" className="more-row" onClick={()=>{setShowMore(false);setShowProfile(true);}}>
+          <button type="button" className="more-row" onClick={()=>{setShowProfile(true);}}>
             <Settings size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">Perfil</span><span className="more-h">Nome, cor, densidade, backup e conta</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
           </button>
-          <button type="button" className="more-row" onClick={()=>{setShowMore(false);setShowTrash(true);}}>
+          <button type="button" className="more-row" onClick={()=>{setShowTrash(true);}}>
             <Trash2 size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">Lixeira</span><span className="more-h">Itens apagados nos últimos {TRASH_RETENTION_DAYS} dias</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
           </button>
-          <button type="button" className="more-row" onClick={()=>{setShowMore(false);setUser(null);}}>
-            <LogOut size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">Sair</span></span>
-          </button>
-        </Modal>
-      )}
-
-      {/* A região principal (auditoria de 09/10/2026): sem ela, quem usa leitor de tela não tinha como pular direto para o conteúdo. */}
-      <main key={tab} className="main-content" style={{padding:"28px 32px",maxWidth:1600,margin:"0 auto",animation:`fadeIn .35s ${EASE_OUT}`}}>
+            </div>
+            <button type="button" onClick={()=>setUser(null)} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,height:44,width:"100%",borderRadius:R_BTN,border:`1px solid ${accent}`,background:"transparent",color:accentText(accent),fontSize:14,fontWeight:600,cursor:"pointer"}}>
+              <LogOut size={16} aria-hidden="true"/>Sair
+            </button>
+          </div>
+        )}
 
         {tab==="dashboard"&&(
         <TabPanel id="dashboard" idPrefix="app">

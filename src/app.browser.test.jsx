@@ -818,7 +818,9 @@ describe("teste de uso de 24/11/2026", () => {
     expect(visible.map(b => b.getAttribute("aria-label"))).toEqual(["Novo banco", "Pesquisar (Ctrl+K)", "Minha conta"]);
     expect(overflowX(header)).toBeLessThanOrEqual(0);
     fireEvent.click(within(nav).getByRole("button", { name: "Mais" }));
-    const more = within(await screen.findByRole("dialog", { name: "Mais" }));
+    // O Mais é uma tela desde o redesign de 17/12/2026, não mais uma folha.
+    const more = within(document.querySelector(".main-content"));
+    await more.findByRole("heading", { name: "Mais" });
     expect(more.getByRole("button", { name: /Desfazer/ }).disabled).toBe(true);
     expect(more.getByRole("button", { name: /Salvar agora/ })).toBeTruthy();
   });

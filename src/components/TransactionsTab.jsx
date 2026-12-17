@@ -1,6 +1,6 @@
 import { Upload, Download, FileText, Trash2, Search, CreditCard, Calendar, Pencil, X, Receipt, Plus } from "lucide-react";
-import { Card, BtnGhost, ConfirmIconButton, Segmented, useIncrementalReveal, PageHeader, IconButton, Totals } from "./ui";
-import { TX, TX2, TX3, BD, BD2, R_BTN, R_CARD, SI, SUCCESS, ERROR, MUTED, accentText } from "../lib/theme";
+import { Card, BtnGhost, ConfirmIconButton, Segmented, useIncrementalReveal, PageHeader, IconButton, Totals, CategoryIcon } from "./ui";
+import { TX, TX2, TX3, BD, BD2, R_BTN, R_CARD, SI, SUCCESS, ERROR, MUTED, accentText, tileGradient } from "../lib/theme";
 import { fmt } from "../lib/financialEngine";
 import { formatDayTitle, todayLocalISO } from "../lib/dates";
 
@@ -89,8 +89,9 @@ export default function TransactionsTab({
                 const invLabel = t.invTipo && INV_TIPOS.includes(t.invTipo) ? t.invTipo : null;
                 return (
                   <li key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: i ? `1px solid ${BD}` : "none", background: editing ? MUTED : "transparent" }}>
+                    <span aria-hidden="true" className="tx-tile" style={{ width: 40, height: 40, borderRadius: R_BTN, backgroundImage: tileGradient(), color: catColor(t.cat), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><CategoryIcon cat={t.cat} size={20} color={catColor(t.cat)} /></span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 14, color: TX, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.desc}</div>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: TX, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.desc}</div>
                       <div style={{ fontSize: 12, color: TX3, marginTop: 1, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: catColor(t.cat) }} />{t.cat}</span>
                         {invLabel && <span>· {invLabel}</span>}

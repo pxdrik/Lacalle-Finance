@@ -74,7 +74,7 @@ export const [SH_SM, SH_MD, SH_LG] = P.shadow;
 export const tint = alpha => `rgba(${P.tint},${alpha})`;
 
 export const SI = { background: tint(0.03), border: `1px solid ${BD2}`, borderRadius: R_INPUT, padding: "12px 15px", color: TX, fontSize: 13.5, width: "100%", boxSizing: "border-box" };
-export const cardStyle = { background: CARD, border: `1px solid ${BD}`, borderRadius: R_CARD, padding: 20, boxShadow: SH_SM };
+export const cardStyle = { background: CARD, border: `1px solid ${BD}`, borderRadius: R_CARD, padding: 16, boxShadow: "none" };
 
 export const AccentContext = createContext(GOLD);
 export const useAccent = () => useContext(AccentContext);
