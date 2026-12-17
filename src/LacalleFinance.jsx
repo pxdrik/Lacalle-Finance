@@ -109,8 +109,8 @@ import WishesTab from "./components/WishesTab";
 import TransactionsTab from "./components/TransactionsTab";
 import PlannedTab from "./components/PlannedTab";
 import PlanningTab from "./components/PlanningTab";
-import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, onAccent, tileGradient } from "./lib/theme";
-import { Card, Modal, CategoryIcon, AnimatedValue, InsightCard, Btn, BtnGhost, MoneyInput, toDecimalStr, DECISION_STATUS_COLOR, ProgressBar, LaCalleReveal, Comparison, EmptyState, TabPanel, DensityToggle, Segmented, IconButton, PageHeader, SectionTitle, Field, CatTile } from "./components/ui";
+import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, onAccent, iconTile } from "./lib/theme";
+import { Card, Modal, CategoryIcon, AnimatedValue, InsightCard, Btn, BtnGhost, MoneyInput, toDecimalStr, DECISION_STATUS_COLOR, ProgressBar, LaCalleReveal, Comparison, EmptyState, TabPanel, DensityToggle, Segmented, IconButton, PageHeader, SectionTitle, Field, CatTile, CatColorContext } from "./components/ui";
 import { DensityProvider } from "./lib/density";
 import { CATS, INV_TIPOS, parseNum, roundMoney, validateAmount, validateDate, validateText, validateInt, firstError, DATE_MIN, DATE_MAX, MAX_NOTES_LEN, MAX_PARCELAS } from "./lib/validation";
 import { createSubmitGuard } from "./lib/submitGuard";
@@ -1681,7 +1681,7 @@ function MainApp({user,setUser}){
   );
 
   return(
-    <AccentContext.Provider value={accent}>
+    <AccentContext.Provider value={accent}><CatColorContext.Provider value={catColor}>
     <DensityProvider>
     {revealActive&&<LaCalleReveal duration={1000} onDone={()=>setRevealActive(false)}/>}
     <div style={{backgroundColor:BG,backgroundImage:topGlow(accent),backgroundRepeat:"no-repeat",backgroundSize:"100% 100vh",minHeight:"100vh",color:TX,fontFamily:"'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif",overflowX:"hidden"}}>
@@ -1868,7 +1868,7 @@ function MainApp({user,setUser}){
           .tx-li>:nth-child(4){grid-area:1 / 3 / 3 / 4;}
           .tx-li>:nth-child(5){grid-area:1 / 4 / 3 / 5;}
         }
-        .more-ico{width:36px;height:36px;border-radius:${R_BTN}px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background-image:${tileGradient()};color:${accentText(accent)};}
+        .more-ico{width:36px;height:36px;border-radius:${R_BTN}px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background-image:${iconTile(accent).backgroundImage};border:${iconTile(accent).border};box-shadow:${iconTile(accent).boxShadow};color:${iconTile(accent).color};}
         .more-t{display:block;font-size:14px;font-weight:500;}
         .more-h{display:block;font-size:12px;color:${TX3};}
         @media(max-width:760px){
@@ -2845,7 +2845,7 @@ function MainApp({user,setUser}){
     </div>
     </div>
     </DensityProvider>
-    </AccentContext.Provider>
+    </CatColorContext.Provider></AccentContext.Provider>
   );
 }
 

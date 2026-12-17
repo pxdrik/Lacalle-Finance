@@ -5,29 +5,14 @@
 // conhece nada sobre transações, desejos, Supabase etc. Cada aba do app
 // importa daqui em vez de redefinir os mesmos componentes.
 // ============================================================================
-import { useState, useRef, useEffect, forwardRef, Component, useId } from "react";
-import { Check, ChevronDown, ChevronUp, Info, Lightbulb, TrendingUp, ArrowRight, ArrowUp, ArrowDown, Minus, AlertTriangle } from "lucide-react";
+import { useState, useRef, useEffect, forwardRef, Component, useId, createContext, useContext } from "react";
+import { Check, ChevronDown, ChevronUp, Info, Lightbulb, TrendingUp, ArrowRight, ArrowUp, ArrowDown, Minus, AlertTriangle, Gamepad2, UtensilsCrossed, CarFront, ShoppingBag, Shirt, Laptop, HeartPulse, GraduationCap, Wallet, Package, Repeat, HandCoins, Gift, Tag } from "lucide-react";
 import { fmt } from "../lib/financialEngine";
 import { sanitizeMoneyInput } from "../lib/money";
-import { CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_CHIP, R_MODAL, SH_SM, SH_LG, cardStyle, useAccent, NUM_FONT, EASE_OUT, SUCCESS, WARNING, ERROR, DUR_DATA, MUTED, SUCCESS_SURFACE, DANGER_SURFACE, ERROR_BG, accentSurface, accentText, C2, WARNING_SURFACE, tint, LINK, accentGradient, pillGradient, tileGradient, onAccent } from "../lib/theme";
+import { CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_CHIP, R_MODAL, SH_SM, SH_LG, cardStyle, useAccent, NUM_FONT, EASE_OUT, SUCCESS, WARNING, ERROR, DUR_DATA, MUTED, SUCCESS_SURFACE, DANGER_SURFACE, ERROR_BG, accentSurface, accentText, C2, WARNING_SURFACE, tint, LINK, accentGradient, pillGradient, tileGradient, onAccent, iconTile } from "../lib/theme";
 import { DENSITIES, useDensity } from "../lib/density";
 import LogoSymbol from "./LogoSymbol";
 
-import lazerImg from "../assets/categorias/lazer.png";
-import alimentacaoImg from "../assets/categorias/alimentacao.png";
-import transporteImg from "../assets/categorias/transporte.png";
-import desejosImg from "../assets/categorias/desejos.png";
-import roupasImg from "../assets/categorias/roupas.png";
-import tecnologiaImg from "../assets/categorias/tecnologia.png";
-import saudeImg from "../assets/categorias/saude.png";
-import educacaoImg from "../assets/categorias/educacao.png";
-import salarioImg from "../assets/categorias/salario.png";
-import outrosImg from "../assets/categorias/outros.png";
-import investimentoImg from "../assets/categorias/investimento.png";
-import assinaturasImg from "../assets/categorias/assinaturas.png";
-import reembolsosImg from "../assets/categorias/reembolsos.png";
-import presentesImg from "../assets/categorias/presentes.png";
-import propriaImg from "../assets/categorias/propria.png";
 
 // ==================== Comparison ====================
 // Um número, a direção que ele moveu, e se essa direção é boa notícia.
@@ -445,24 +430,15 @@ export function EmptyState({icon:Icon,title,caption,action,boxed=true,padding=48
   );
 }
 
-// Figuras 3D do Fluent Emoji (Microsoft, MIT: assets/categorias/LICENSE). Categoria criada
-// pela pessoa usa a etiqueta.
-const CAT_PICTURES={
-  "Lazer":lazerImg,
-  "Alimentação":alimentacaoImg,
-  "Transporte":transporteImg,
-  "Desejos":desejosImg,
-  "Roupas":roupasImg,
-  "Tecnologia":tecnologiaImg,
-  "Saude / Cuidados Pessoais":saudeImg,
-  "Educação":educacaoImg,
-  "Salario / Entradas":salarioImg,
-  "Outros":outrosImg,
-  "Investimento":investimentoImg,
-  "Assinaturas":assinaturasImg,
-  "Rembolsos":reembolsosImg,
-  "Presentes":presentesImg,
+// Um ícone de linha por categoria; a cor vem do app (CatColorContext), para o quadrado, o
+// gráfico e a barra da mesma categoria baterem. Categoria criada pela pessoa usa a etiqueta.
+const CAT_ICONS={
+  "Lazer":Gamepad2,"Alimentação":UtensilsCrossed,"Transporte":CarFront,"Desejos":ShoppingBag,"Roupas":Shirt,
+  "Tecnologia":Laptop,"Saude / Cuidados Pessoais":HeartPulse,"Educação":GraduationCap,
+  "Salario / Entradas":Wallet,"Outros":Package,"Investimento":TrendingUp,"Assinaturas":Repeat,
+  "Rembolsos":HandCoins,"Presentes":Gift,
 };
+export const CatColorContext=createContext(()=>TX2);
 
 const URL_SPLIT_REGEX=/((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
 const URL_TEST_REGEX=/^(?:https?:\/\/|www\.)/i;
@@ -541,13 +517,16 @@ export const Modal=({onClose,children,maxWidth=420,align="center",padding=28,scr
   );
 };
 
-export function CategoryIcon({cat,size=18}){
-  return <img src={CAT_PICTURES[cat]||propriaImg} alt="" aria-hidden="true" width={size} height={size} draggable={false} style={{display:"block",flexShrink:0}}/>;
+export function CategoryIcon({cat,size=16,color}){
+  const catColor=useContext(CatColorContext);
+  const Icon=CAT_ICONS[cat]||Tag;
+  return <Icon size={size} color={color||catColor(cat)} strokeWidth={1.9} aria-hidden="true" style={{flexShrink:0}}/>;
 }
 
-/** A figura num quadrado: o mesmo em toda linha que tem categoria. */
+/** O ícone num quadrado: o mesmo em toda linha que tem categoria. */
 export function CatTile({cat,size=40}){
-  return <span aria-hidden="true" style={{width:size,height:size,borderRadius:R_BTN,backgroundImage:tileGradient(),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><CategoryIcon cat={cat} size={Math.round(size*0.7)}/></span>;
+  const tile=iconTile(useContext(CatColorContext)(cat));
+  return <span aria-hidden="true" style={{width:size,height:size,borderRadius:R_BTN,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,...tile}}><CategoryIcon cat={cat} size={Math.round(size*0.5)} color={tile.color}/></span>;
 }
 
 // ---- Contagem animada de números ------------------------------------------
@@ -623,7 +602,7 @@ export function ProgressBar({pct,color,trackColor,height=8,radius=R_CHIP,duratio
   },[target]);
   return(
     <div style={{background:trackColor||tint(0.06),borderRadius:radius,height,overflow:"hidden",...style}}>
-      <div style={{width:`${width}%`,height:"100%",background:color,borderRadius:radius,transition:`width ${duration}ms ${EASE_OUT}`}}/>
+      <div style={{width:`${width}%`,height:"100%",backgroundColor:color,backgroundImage:"linear-gradient(90deg, rgba(0,0,0,0.3), rgba(255,255,255,0.18))",borderRadius:radius,transition:`width ${duration}ms ${EASE_OUT}`}}/>
     </div>
   );
 }
