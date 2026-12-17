@@ -33,20 +33,14 @@ os valores de produção em vez de duplicá-los no teste.
 
 ### 1. O acento não é único — é escolhido pela pessoa no perfil
 
-**Atualizado em 10/09/2026 pelo Brand System V2:** o Finance agora tem
-identidade de cor fixa, Gold (`#D4A017` dark mode), exportada como `GOLD` em
-`theme.js` e usada na tela de login/cadastro (antes do usuário existir, não
-há accent pessoal ainda) e como primeira entrada/padrão de `PALETTES`. Antes
-disso, `theme.js` exportava `TEAL`/`TEAL2` — nomes enganosos, porque o valor
-sempre foi azul (`#3B82F6`), nunca teal de verdade (o "Teal" real já existia
-como uma das seis opções escolhíveis, uma colisão de nome à parte). A
-divergência abaixo, registrada em 09/09/2026, descreve o sistema de seis
-acentos escolhíveis, que continua existindo **como personalização por
-conta**, não mais como a identidade do produto:
+**Atualizado em 17/12/2026:** a cor do Finance é o **azul real `#4169E1`**, padrão de conta
+nova, da tela de login e de `BRAND` em `theme.js` (texto da marca). Substitui o Gold que o Brand
+System V2 tinha fixado em 10/09/2026, e diverge dele. As cores do Perfil continuam **como
+personalização por conta**, não como identidade do produto:
 
 A pág. 19 do Brand System atribui um acento fixo por submarca. O Finance tem
-sete (`PALETTES` em `LacalleFinance.jsx`: Gold, Azul, Teal, Roxo, Rosa,
-Laranja, Verde), e a pessoa escolhe qual usa no próprio perfil — Gold é o
+oito (`PALETTES` em `theme.js`: Azul real, Gold, Azul, Teal, Roxo, Rosa,
+Laranja, Verde), e a pessoa escolhe qual usa no próprio perfil — Azul real é o
 padrão pra conta nova — `AccentContext` expõe o valor corrente para `Btn` e
 qualquer componente que precise dele.
 
@@ -56,16 +50,16 @@ lógica de produto em contas diferentes — e a cor de destaque é o jeito mais
 simples de cada uma reconhecer a própria conta à distância, sem depender de
 nome ou avatar. Isto não é "o acento virou decoração": continua havendo só
 **um** acento ativo por vez, na mesma proporção de escassez que a pág. 20
-pede — o que muda é qual dos sete ele é.
+pede — o que muda é qual dos oito ele é.
 
-**O que isto exige, e já está feito:** cada uma das sete opções precisa
-sustentar 4,5:1 como rótulo de botão (Ink/`BG` por cima), exatamente como o
+**O que isto exige, e já está feito:** cada uma das oito opções precisa
+sustentar 4,5:1 como rótulo de botão (Ink ou branco por cima, o que `onAccent` escolher), exatamente como o
 acento único do Life precisa. `tokens.test.js` lê `PALETTES` direto do código
-— igual a como lê os tokens de `theme.js` — e testa as sete, não só a
-default (`GOLD`). Uma oitava opção que alguém adicionar sem medir quebra o
+— igual a como lê os tokens de `theme.js` — e testa todas, não só a
+padrão. Uma oitava opção que alguém adicionar sem medir quebra o
 build sozinha.
 
-Nota: **Verde (`#34D399`) é uma das sete opções.** Ele coincide com o acento
+Nota: **Verde (`#34D399`) é uma das oito opções.** Ele coincide com o acento
 do Life. Não é um problema — Finance e Life não aparecem lado a lado na
 mesma tela — mas vale saber que "verde LaCalle" deixou de identificar um
 produto específico assim que virou uma cor escolhível aqui.
@@ -100,9 +94,8 @@ Até 24/11/2026 o Finance era só escuro. Num teste de uso pediram tema claro
   sempre. O claro é o do LaCalle Life no claro (canvas `#E2E7ED`, cartão
   branco, Ink `#111111`, bordas `#C2C9D2`/`#76808D`, e os tons "-text" de
   sucesso, aviso e erro), para as duas apps falarem a mesma língua.
-- O dourado de texto e da marca no claro é `#846009`: o 500 oficial
-  (`#A87A0E`) mede 3,2:1 no canvas. O botão principal continua no accent
-  escolhido, com rótulo Ink (`ON_ACCENT`) nos dois temas.
+- O azul de texto e da marca no claro é `#2C4BB5` (no escuro, `#7292F5`). O botão principal
+  continua no accent escolhido, com o rótulo que `onAccent` escolher nos dois temas.
 - O tema é escolhido quando o app abre; trocar o tema do sistema com o app
   aberto só vale na próxima abertura (os ícones e gráficos SVG recebem cor
   por atributo, que não aceita `var()`).
