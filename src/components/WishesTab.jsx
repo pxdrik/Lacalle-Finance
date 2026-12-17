@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, Check, ArrowRightLeft, Pencil, Trash2, Target, MoreHorizontal, X, Eye, EyeOff, ArrowUp, ArrowDown } from "lucide-react";
-import { Card, Btn, BtnGhost, MoneyInput, ProgressBar, LinkifiedText, toDecimalStr, EmptyState, Segmented, PageHeader, IconButton, Modal, useArmed, MenuRow } from "./ui";
-import { TX, TX2, TX3, BD, BD2, R_CHIP, SI, SUCCESS, SUCCESS_FILL, SUCCESS_SURFACE, WARNING, WARNING_SURFACE, ERROR, DANGER_SURFACE, accentText } from "../lib/theme";
+import { Btn, BtnGhost, MoneyInput, LinkifiedText, toDecimalStr, EmptyState, Segmented, PageHeader, IconButton, Modal, useArmed, MenuRow, Ring } from "./ui";
+import { TX, TX2, TX3, BD, BD2, R_CHIP, SI, SUCCESS, SUCCESS_FILL, SUCCESS_SURFACE, WARNING, WARNING_SURFACE, ERROR, DANGER_SURFACE, accentText, CARD, R_CARD } from "../lib/theme";
 import { fmt } from "../lib/financialEngine";
 
 const PRIORITY = { Alta: { color: ERROR, background: DANGER_SURFACE }, Média: { color: WARNING, background: WARNING_SURFACE }, Baixa: { color: SUCCESS, background: SUCCESS_SURFACE } };
@@ -42,8 +42,7 @@ export default function WishesTab({
       )}
 
       {sortedWishes.length > 0 && (
-        <Card style={{ padding: "4px 8px 4px 16px", boxShadow: "none" }}>
-          <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
+        <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "flex", flexDirection: "column", gap: 12 }}>
             {sortedWishes.map((w, i) => {
               const pct = Math.min(100, Math.round(w.saved / w.price * 100));
               const remaining = Math.max(0, w.price - w.saved);
@@ -51,8 +50,9 @@ export default function WishesTab({
               const notesKey = `wish-${w.id}`;
               const pr = PRIORITY[w.priority] || PRIORITY.Média;
               return (
-                <li key={w.id} style={{ padding: "14px 0", borderTop: i ? `1px solid ${BD}` : "none" }}>
+                <li key={w.id} style={{ padding: "14px 8px 14px 14px", background: CARD, border: `1px solid ${BD}`, borderRadius: R_CARD }}>
                   <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                    <Ring pct={pct} color={w.done ? SUCCESS : accent} />
                     <button type="button" onClick={() => onToggleDone(w.id)} aria-pressed={!!w.done} aria-label={w.done ? `${w.name}: marcar como não concluída` : `${w.name}: marcar como concluída`} className="touch-44" style={{ marginTop: 1, width: 22, height: 22, borderRadius: R_CHIP, border: w.done ? "none" : `1.5px solid ${BD2}`, background: w.done ? SUCCESS_FILL : "transparent", color: "white", cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{w.done && <Check size={13} />}</button>
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
@@ -62,9 +62,8 @@ export default function WishesTab({
                           : <span style={{ fontSize: 11, fontWeight: 600, padding: "2px 8px", borderRadius: R_CHIP, ...pr }}>{w.priority}</span>}
                       </div>
                       <div className="num" style={{ fontSize: 12, color: TX2, marginTop: 4 }}>{fmt(w.saved)} de {fmt(w.price)}</div>
-                      <ProgressBar pct={pct} color={w.done ? SUCCESS : accent} height={6} style={{ marginTop: 10 }} />
                       <div style={{ display: "flex", justifyContent: "space-between", gap: 8, flexWrap: "wrap", fontSize: 12, color: TX3, marginTop: 6 }}>
-                        <span>{pct}%{w.done ? " · concluída" : remaining > 0 ? ` · faltam ${fmt(remaining)}` : ""}</span>
+                        <span>{w.done ? "" : remaining > 0 ? `Faltam ${fmt(remaining)}` : "Completa"}</span>
                         {monthly && <span style={{ color: accentText(accent), fontWeight: 600 }}>{fmt(monthly)}/mês por {w.monthsTarget} {w.monthsTarget === 1 ? "mês" : "meses"}</span>}
                       </div>
                       {w.notes && expandedNotes[notesKey] && (
@@ -76,8 +75,7 @@ export default function WishesTab({
                 </li>
               );
             })}
-          </ul>
-        </Card>
+        </ul>
       )}
 
       {/* ---- Menu "..." de uma meta ---- */}

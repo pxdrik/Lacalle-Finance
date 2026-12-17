@@ -5,11 +5,11 @@
 // conhece nada sobre transações, desejos, Supabase etc. Cada aba do app
 // importa daqui em vez de redefinir os mesmos componentes.
 // ============================================================================
-import { useState, useRef, useEffect, forwardRef, Component } from "react";
+import { useState, useRef, useEffect, forwardRef, Component, useId } from "react";
 import { Tag, Check, ChevronDown, ChevronUp, Info, Lightbulb, Gamepad2, UtensilsCrossed, Car, Sparkles, Shirt, Laptop, HeartPulse, GraduationCap, Briefcase, Package, TrendingUp, Repeat, Undo2, Gift, ArrowRight, ArrowUp, ArrowDown, Minus, AlertTriangle } from "lucide-react";
 import { fmt } from "../lib/financialEngine";
 import { sanitizeMoneyInput } from "../lib/money";
-import { BG, CARD, BD, BD2, TX, TX2, TX3, GOLD, R_CARD, R_BTN, R_CHIP, R_MODAL, SH_SM, SH_LG, cardStyle, useAccent, NUM_FONT, EASE_OUT, SUCCESS, WARNING, ERROR, DUR_DATA, MUTED, SUCCESS_SURFACE, DANGER_SURFACE, ERROR_BG, accentSurface, accentText, C2, WARNING_SURFACE } from "../lib/theme";
+import { CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_CHIP, R_MODAL, SH_SM, SH_LG, cardStyle, useAccent, NUM_FONT, EASE_OUT, SUCCESS, WARNING, ERROR, DUR_DATA, MUTED, SUCCESS_SURFACE, DANGER_SURFACE, ERROR_BG, accentSurface, accentText, C2, WARNING_SURFACE, tint, LINK, accentGradient, pillGradient, tileGradient, onAccent } from "../lib/theme";
 import { DENSITIES, useDensity } from "../lib/density";
 import LogoSymbol from "./LogoSymbol";
 
@@ -93,21 +93,26 @@ export function ConfirmIconButton({ icon: Icon, label, confirmText = "Excluir?",
 // `scroll`: muitas opções (sub-abas do Planejamento) rolam de lado em vez de espremer.
 export function Segmented({ options, value, onChange, ariaLabel, size = "md", scroll = false, style }) {
   const accent = useAccent();
-  const h = size === "sm" ? 32 : 38;
   const tones = {
     in: { background: SUCCESS_SURFACE, color: SUCCESS },
     out: { background: DANGER_SURFACE, color: ERROR },
     accent: { background: accentSurface(accent), color: accentText(accent) },
     neutral: { background: MUTED, color: TX },
   };
+  // Pílulas (redesign de 17/12/2026): uma altura (32), raio total, selecionada com
+  // contorno e o gradiente leve do acento; entrada/saída mantêm a cor de sentido.
   return (
-    <div role="group" aria-label={ariaLabel} style={{ display: "flex", gap: 4, padding: 3, border: `1px solid ${BD}`, borderRadius: R_BTN, background: CARD, ...(scroll ? { overflowX: "auto", scrollbarWidth: "none" } : {}), ...style }}>
+    <div role="group" aria-label={ariaLabel} style={{ display: "flex", gap: 8, ...(scroll ? { overflowX: "auto", scrollbarWidth: "none" } : {}), ...style }}>
       {options.map(o => {
         const on = o.value === value;
         const Icon = o.icon;
+        const tone = o.tone === "in" || o.tone === "out" ? o.tone : "accent";
+        const onStyle = tone === "accent"
+          ? { backgroundImage: pillGradient(accent), backgroundColor: accentSurface(accent), color: accentText(accent), borderColor: accent }
+          : { ...tones[tone], borderColor: tones[tone].color };
         return (
           <button key={String(o.value)} type="button" aria-pressed={on} onClick={() => onChange(o.value)} className="touch-44"
-            style={{ flex: scroll ? "0 0 auto" : 1, minWidth: 0, height: h, border: "none", borderRadius: R_CHIP, cursor: "pointer", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, paddingInline: 10, transition: `background .15s ${EASE_OUT}, color .15s ${EASE_OUT}`, ...(on ? tones[o.tone || "neutral"] : { background: "transparent", color: TX2 }) }}>
+            style={{ flex: scroll ? "0 0 auto" : 1, minWidth: 0, height: 32, borderWidth: 1, borderStyle: "solid", borderColor: "transparent", borderRadius: 999, cursor: "pointer", fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, paddingInline: 16, transition: `background .15s ${EASE_OUT}, color .15s ${EASE_OUT}`, ...(on ? onStyle : { background: CARD, color: TX2 }) }}>
             {Icon && <Icon size={14} aria-hidden="true" />}{o.label}
           </button>
         );
@@ -170,8 +175,8 @@ export function useIncrementalReveal(total, { step = 40, resetKey } = {}) {
 export function PageHeader({ icon: Icon, title, subtitle, actions }) {
   const accent = useAccent();
   return (
-    <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flexWrap: "wrap" }}>
-      <span aria-hidden="true" style={{ marginTop: 2, width: 36, height: 36, borderRadius: R_CHIP, background: MUTED, color: accentText(accent), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icon size={18} /></span>
+    <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+      <span aria-hidden="true" style={{ width: 44, height: 44, borderRadius: R_BTN, border: `1px solid ${BD}`, backgroundImage: tileGradient(), color: accentText(accent), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icon size={20} /></span>
       <div style={{ flex: 1, minWidth: 0 }}>
         <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.25, letterSpacing: "-0.02em", fontWeight: 700, color: TX }}>{title}</h1>
         {subtitle && <p style={{ margin: "4px 0 0", fontSize: 13, color: TX2 }}>{subtitle}</p>}
@@ -336,7 +341,7 @@ const DENSITY_LABEL={compact:"Compacto",default:"Padrão",comfortable:"Confortá
 export function DensityToggle(){
   const {density,setDensity}=useDensity();
   return (
-    <fieldset style={{display:"inline-flex",border:`1px solid ${BD}`,borderRadius:R_BTN,background:"rgba(255,255,255,0.03)",padding:2,margin:0}}>
+    <fieldset style={{display:"inline-flex",border:`1px solid ${BD}`,borderRadius:R_BTN,background:tint(0.03),padding:2,margin:0}}>
       <legend style={VISUALLY_HIDDEN}>Tamanho dos botões</legend>
       {DENSITIES.map(value=>{
         const active=density===value;
@@ -585,7 +590,7 @@ export function ProgressBar({pct,color,trackColor,height=8,radius=R_CHIP,duratio
     setWidth(target);
   },[target]);
   return(
-    <div style={{background:trackColor||"rgba(255,255,255,0.06)",borderRadius:radius,height,overflow:"hidden",...style}}>
+    <div style={{background:trackColor||tint(0.06),borderRadius:radius,height,overflow:"hidden",...style}}>
       <div style={{width:`${width}%`,height:"100%",background:color,borderRadius:radius,transition:`width ${duration}ms ${EASE_OUT}`}}/>
     </div>
   );
@@ -645,7 +650,7 @@ export function LinkifiedText({text,color}){
       {parts.map((part,i)=>{
         if(part&&URL_TEST_REGEX.test(part)){
           const href=part.startsWith("http")?part:`https://${part}`;
-          return <a key={i} href={href} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{color:color||"#5EA1FF",textDecoration:"underline",wordBreak:"break-all"}}>{part}</a>;
+          return <a key={i} href={href} target="_blank" rel="noopener noreferrer" onClick={e=>e.stopPropagation()} style={{color:color||LINK,textDecoration:"underline",wordBreak:"break-all"}}>{part}</a>;
         }
         return <span key={i}>{part}</span>;
       })}
@@ -673,7 +678,7 @@ export function LedgerRows({rows}){
 // ---- Itens reais que compõem uma conclusão (transações, contas previstas,
 // metas, parcelas...) — o "quais dados foram utilizados", com números de
 // verdade em vez de frases genéricas. ----
-export function LineItemsList({items,accentColor=GOLD,limit=5}){
+export function LineItemsList({items,accentColor=BRAND,limit=5}){
   if(!items||items.length===0)return null;
   const shown=items.slice(0,limit);
   const restCount=items.length-shown.length;
@@ -709,7 +714,7 @@ export function DataUsedChecklist({tags}){
       <div style={{fontSize:10,fontWeight:700,color:TX3,textTransform:"uppercase",letterSpacing:"0.05em",marginBottom:9}}>Dados usados nessa conclusão</div>
       <div style={{display:"flex",flexWrap:"wrap",gap:7}}>
         {tags.map(t=>(
-          <span key={t} style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:TX2,background:"rgba(255,255,255,0.04)",border:`1px solid ${BD}`,borderRadius:R_CHIP,padding:"5px 11px",fontWeight:600}}>
+          <span key={t} style={{display:"flex",alignItems:"center",gap:5,fontSize:11,color:TX2,background:tint(0.04),border:`1px solid ${BD}`,borderRadius:R_CHIP,padding:"5px 11px",fontWeight:600}}>
             <Check size={10} color={SUCCESS}/>{DATA_TAG_LABELS[t]||t}
           </span>
         ))}
@@ -739,11 +744,11 @@ export function ComparisonBar({aLabel,aValue,bLabel,bValue,color}){
     <div style={{display:"flex",flexDirection:"column",gap:7,margin:"14px 0"}}>
       <div style={{display:"flex",alignItems:"center",gap:9}}>
         <span style={{fontSize:10.5,color:TX3,width:76,flexShrink:0,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{aLabel}</span>
-        <div style={{flex:1,background:"rgba(255,255,255,0.06)",borderRadius:R_CHIP,height:8,overflow:"hidden"}}><div style={{width:`${aPct}%`,height:"100%",background:TX3,borderRadius:R_CHIP,transition:`width .6s ${EASE_OUT}`}}/></div>
+        <div style={{flex:1,background:tint(0.06),borderRadius:R_CHIP,height:8,overflow:"hidden"}}><div style={{width:`${aPct}%`,height:"100%",background:TX3,borderRadius:R_CHIP,transition:`width .6s ${EASE_OUT}`}}/></div>
       </div>
       <div style={{display:"flex",alignItems:"center",gap:9}}>
         <span style={{fontSize:10.5,color:TX,width:76,flexShrink:0,fontWeight:700,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{bLabel}</span>
-        <div style={{flex:1,background:"rgba(255,255,255,0.06)",borderRadius:R_CHIP,height:8,overflow:"hidden"}}><div style={{width:`${bPct}%`,height:"100%",background:color,borderRadius:R_CHIP,transition:`width .6s ${EASE_OUT}`}}/></div>
+        <div style={{flex:1,background:tint(0.06),borderRadius:R_CHIP,height:8,overflow:"hidden"}}><div style={{width:`${bPct}%`,height:"100%",background:color,borderRadius:R_CHIP,transition:`width .6s ${EASE_OUT}`}}/></div>
       </div>
     </div>
   );
@@ -900,9 +905,23 @@ MoneyInput.displayName="MoneyInput";
 export const Btn=(props)=>{
   const accent=useAccent();
   const {btnPadY}=useDensity();
-  return <button {...props} className={`btn-primary ${props.className||""}`} style={{background:accent,border:"none",color:BG,borderRadius:R_BTN,cursor:"pointer",fontWeight:600,fontSize:14,paddingBlock:btnPadY,paddingInline:18,boxShadow:`0 2px 10px ${accent}40`,transition:`filter .15s ${EASE_OUT}, transform .15s ${EASE_OUT}, box-shadow .15s ${EASE_OUT}`,...props.style}}/>;
+  return <button {...props} className={`btn-primary ${props.className||""}`} style={{backgroundColor:accent,backgroundImage:accentGradient(accent),border:"none",color:onAccent(accent),borderRadius:R_BTN,cursor:"pointer",fontWeight:600,fontSize:14,paddingBlock:btnPadY,paddingInline:18,boxShadow:"inset 0 1px 0 rgba(255,255,255,0.18)",transition:`filter .15s ${EASE_OUT}, transform .15s ${EASE_OUT}, box-shadow .15s ${EASE_OUT}`,...props.style}}/>;
 };
 export const BtnGhost=(props)=>{
   const {btnPadY}=useDensity();
   return <button {...props} className={`btn-ghost ${props.className||""}`} style={{background:"transparent",border:`1px solid ${BD2}`,color:TX2,borderRadius:R_BTN,cursor:"pointer",fontWeight:600,fontSize:14,paddingBlock:btnPadY,paddingInline:18,transition:`border-color .15s ${EASE_OUT}, color .15s ${EASE_OUT}, background .15s ${EASE_OUT}`,...props.style}}/>;
 };
+
+/** Anel de progresso das metas (redesign de 17/12/2026), com o gradiente leve do acento. */
+export function Ring({ pct, color, size = 56 }) {
+  const r = 24, c = 2 * Math.PI * r;
+  const id = useId();
+  return (
+    <svg width={size} height={size} viewBox="0 0 56 56" aria-hidden="true" style={{ flexShrink: 0 }}>
+      <defs><linearGradient id={id} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={color} stopOpacity="0.65" /><stop offset="1" stopColor={color} /></linearGradient></defs>
+      <circle cx="28" cy="28" r={r} fill="none" stroke={MUTED} strokeWidth="6" />
+      {pct > 0 && <circle cx="28" cy="28" r={r} fill="none" stroke={`url(#${id})`} strokeWidth="6" strokeLinecap="round" strokeDasharray={`${(c * Math.min(pct, 100)) / 100} ${c}`} transform="rotate(-90 28 28)" />}
+      <text x="28" y="28" textAnchor="middle" dominantBaseline="central" fill={TX} fontSize="13" fontWeight="700">{pct}%</text>
+    </svg>
+  );
+}

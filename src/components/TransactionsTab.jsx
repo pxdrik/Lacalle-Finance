@@ -1,6 +1,6 @@
 import { Upload, Download, FileText, Trash2, Search, CreditCard, Calendar, Pencil, X, Receipt, Plus } from "lucide-react";
-import { Card, BtnGhost, ConfirmIconButton, Segmented, useIncrementalReveal, PageHeader, IconButton, Totals } from "./ui";
-import { TX, TX2, TX3, BD, BD2, R_BTN, R_CARD, SI, SUCCESS, ERROR, MUTED, accentText } from "../lib/theme";
+import { Card, BtnGhost, ConfirmIconButton, Segmented, useIncrementalReveal, PageHeader, IconButton, Totals, CategoryIcon } from "./ui";
+import { TX, TX2, TX3, BD, BD2, R_BTN, R_CARD, SI, SUCCESS, ERROR, MUTED, accentText, tileGradient } from "../lib/theme";
 import { fmt } from "../lib/financialEngine";
 import { formatDayTitle, todayLocalISO } from "../lib/dates";
 
@@ -12,7 +12,7 @@ export default function TransactionsTab({
   accent, catColor,
   filterType, search, filterMonth, months, filterCat, fullCats, viewTotals, filtered, groupedByDate, editingTx,
   setFilterType, setSearch, setFilterMonth, setFilterCat,
-  onImportCSV, onExportCSV, onClearAll, onStartEditTx, onRequestDelete, onNewTx, onReport,
+  onImportCSV, onExportCSV, onStartEditTx, onRequestDelete, onNewTx, onReport,
 }) {
   // Desenha os lançamentos em blocos de 40 conforme a rolagem (ver useIncrementalReveal).
   const { visible: revealed, sentinelRef } = useIncrementalReveal(filtered.length, { resetKey: `${filterMonth}|${filterCat}|${filterType}|${search}` });
@@ -39,7 +39,6 @@ export default function TransactionsTab({
           </label>
           <IconButton icon={FileText} size={16} color={TX2} label="Relatório do mês em PDF" onClick={onReport} />
           <IconButton icon={Download} size={16} color={TX2} label="Exportar CSV" onClick={onExportCSV} />
-          <IconButton icon={Trash2} size={16} color={ERROR} label="Apagar todas as transações" onClick={onClearAll} />
         </>}
       />
 
@@ -61,8 +60,10 @@ export default function TransactionsTab({
         {hasActiveFilter && <BtnGhost onClick={clearFilters} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 13, paddingInline: 12, height: 40, paddingBlock: 0 }}><X size={14} />Limpar</BtnGhost>}
       </div>
 
-      {/* ---- Resumo do que está filtrado ---- */}
-      <Totals items={[{ l: "Saldo", v: viewTotals.balance, c: viewTotals.balance >= 0 ? accentText(accent) : ERROR }, { l: "Entradas", v: viewTotals.totalIn, c: SUCCESS }, { l: "Saídas", v: viewTotals.totalOut, c: TX }]} />
+      {/* ---- Resumo do que está filtrado ----
+          "Resultado", não "Saldo": é entradas menos saídas da lista, com filtro e
+          lançamentos futuros; o saldo da conta é o "Saldo atual" do Início. */}
+      <Totals items={[{ l: "Resultado", v: viewTotals.balance, c: viewTotals.balance >= 0 ? accentText(accent) : ERROR }, { l: "Entradas", v: viewTotals.totalIn, c: SUCCESS }, { l: "Saídas", v: viewTotals.totalOut, c: TX }]} />
       {/* Mesmo botão do Início, em versão discreta: só contorno (pedido de 04/10/2026). */}
       <button type="button" onClick={onNewTx} className="btn-quiet-new" style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, height: 44, width: "100%", borderRadius: R_BTN, border: `1px solid ${BD2}`, background: "transparent", color: TX, fontSize: 14, fontWeight: 500, cursor: "pointer" }}>
         <Plus size={16} color={accentText(accent)} aria-hidden="true" />Novo lançamento
@@ -88,8 +89,9 @@ export default function TransactionsTab({
                 const invLabel = t.invTipo && INV_TIPOS.includes(t.invTipo) ? t.invTipo : null;
                 return (
                   <li key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: i ? `1px solid ${BD}` : "none", background: editing ? MUTED : "transparent" }}>
+                    <span aria-hidden="true" className="tx-tile" style={{ width: 40, height: 40, borderRadius: R_BTN, backgroundImage: tileGradient(), color: catColor(t.cat), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><CategoryIcon cat={t.cat} size={20} color={catColor(t.cat)} /></span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 14, color: TX, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.desc}</div>
+                      <div style={{ fontSize: 14, fontWeight: 600, color: TX, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.desc}</div>
                       <div style={{ fontSize: 12, color: TX3, marginTop: 1, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: catColor(t.cat) }} />{t.cat}</span>
                         {invLabel && <span>· {invLabel}</span>}
