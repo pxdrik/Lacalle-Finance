@@ -33,20 +33,14 @@ os valores de produção em vez de duplicá-los no teste.
 
 ### 1. O acento não é único — é escolhido pela pessoa no perfil
 
-**Atualizado em 10/09/2026 pelo Brand System V2:** o Finance agora tem
-identidade de cor fixa, Gold (`#D4A017` dark mode), exportada como `GOLD` em
-`theme.js` e usada na tela de login/cadastro (antes do usuário existir, não
-há accent pessoal ainda) e como primeira entrada/padrão de `PALETTES`. Antes
-disso, `theme.js` exportava `TEAL`/`TEAL2` — nomes enganosos, porque o valor
-sempre foi azul (`#3B82F6`), nunca teal de verdade (o "Teal" real já existia
-como uma das seis opções escolhíveis, uma colisão de nome à parte). A
-divergência abaixo, registrada em 09/09/2026, descreve o sistema de seis
-acentos escolhíveis, que continua existindo **como personalização por
-conta**, não mais como a identidade do produto:
+**Atualizado em 17/12/2026:** a cor do Finance é o **azul real `#4169E1`**, padrão de conta
+nova, da tela de login e de `BRAND` em `theme.js` (texto da marca). Substitui o Gold que o Brand
+System V2 tinha fixado em 10/09/2026, e diverge dele. As cores do Perfil continuam **como
+personalização por conta**, não como identidade do produto:
 
 A pág. 19 do Brand System atribui um acento fixo por submarca. O Finance tem
-sete (`PALETTES` em `LacalleFinance.jsx`: Gold, Azul, Teal, Roxo, Rosa,
-Laranja, Verde), e a pessoa escolhe qual usa no próprio perfil — Gold é o
+oito (`PALETTES` em `theme.js`: Azul real, Gold, Azul, Teal, Roxo, Rosa,
+Laranja, Verde), e a pessoa escolhe qual usa no próprio perfil — Azul real é o
 padrão pra conta nova — `AccentContext` expõe o valor corrente para `Btn` e
 qualquer componente que precise dele.
 
@@ -56,16 +50,16 @@ lógica de produto em contas diferentes — e a cor de destaque é o jeito mais
 simples de cada uma reconhecer a própria conta à distância, sem depender de
 nome ou avatar. Isto não é "o acento virou decoração": continua havendo só
 **um** acento ativo por vez, na mesma proporção de escassez que a pág. 20
-pede — o que muda é qual dos sete ele é.
+pede — o que muda é qual dos oito ele é.
 
-**O que isto exige, e já está feito:** cada uma das sete opções precisa
-sustentar 4,5:1 como rótulo de botão (Ink/`BG` por cima), exatamente como o
+**O que isto exige, e já está feito:** cada uma das oito opções precisa
+sustentar 4,5:1 como rótulo de botão (Ink ou branco por cima, o que `onAccent` escolher), exatamente como o
 acento único do Life precisa. `tokens.test.js` lê `PALETTES` direto do código
-— igual a como lê os tokens de `theme.js` — e testa as sete, não só a
-default (`GOLD`). Uma oitava opção que alguém adicionar sem medir quebra o
+— igual a como lê os tokens de `theme.js` — e testa todas, não só a
+padrão. Uma oitava opção que alguém adicionar sem medir quebra o
 build sozinha.
 
-Nota: **Verde (`#34D399`) é uma das sete opções.** Ele coincide com o acento
+Nota: **Verde (`#34D399`) é uma das oito opções.** Ele coincide com o acento
 do Life. Não é um problema — Finance e Life não aparecem lado a lado na
 mesma tela — mas vale saber que "verde LaCalle" deixou de identificar um
 produto específico assim que virou uma cor escolhível aqui.
@@ -90,15 +84,23 @@ hierarquia `TX > TX2 > TX3` continua em luminância, não só em contraste —
 sem isso, a correção de acessibilidade poderia ter achatado a hierarquia
 visual que ela deveria preservar.
 
-### 4. Não existe modo claro
+### 4. Modo claro: segue o sistema — desde 24/11/2026
 
-O Finance roda em dark mode nativo (`#0B0D0F` fixo em `index.css`, sem
-`data-theme` nem media query de preferência). O Life tem os dois, com claro
-como padrão. Isto não está listado como divergência do Brand System em si —
-a pág. 33 descreve a escala escura como algo que qualquer produto LaCalle
-pode usar — mas é uma diferença real entre as duas aplicações que vale
-registrar: o Finance nunca foi validado em claro, porque não pretende
-existir em claro.
+Até 24/11/2026 o Finance era só escuro. Num teste de uso pediram tema claro
+(quem usa de dia, na rua), e o Pedro aprovou. Agora o app segue o
+`prefers-color-scheme` do sistema:
+
+- As cores dos dois temas ficam em `src/lib/palette.js`. O escuro é o de
+  sempre. O claro é o do LaCalle Life no claro (canvas `#E2E7ED`, cartão
+  branco, Ink `#111111`, bordas `#C2C9D2`/`#76808D`, e os tons "-text" de
+  sucesso, aviso e erro), para as duas apps falarem a mesma língua.
+- O azul de texto e da marca no claro é `#2C4BB5` (no escuro, `#7292F5`). O botão principal
+  continua no accent escolhido, com o rótulo que `onAccent` escolher nos dois temas.
+- O tema é escolhido quando o app abre; trocar o tema do sistema com o app
+  aberto só vale na próxima abertura (os ícones e gráficos SVG recebem cor
+  por atributo, que não aceita `var()`).
+- `tokens.test.js` confere o contraste dos dois temas, e
+  `tema-claro.browser.test.jsx` passa o axe nas telas principais em claro.
 
 ### 5. Duração de contagem animada — feito, 18/09/2026
 
@@ -259,7 +261,7 @@ acima; é a mesma pendência, só repetida aqui por completude da auditoria.
 ### Não se aplica, ou se aplica ao contrário do Life
 
 - **Tema escuro com glow decorativo — rejeitado no Life, aqui é mais sutil e
-  aceitável.** O Finance é dark-only por natureza, não por divergência. Dois
+  aceitável.** O Finance nasceu dark-only (claro só desde 24/11/2026, ver item 4). Dois
   usos de gradiente/glow existem e são **contidos, não ambientais**: o botão
   primário tem `box-shadow: 0 2px 10px accent40` (`ui.jsx:482`, um brilho de
   10px sob o botão, na cor do acento — indica a ação, não decora a página), e
@@ -323,6 +325,23 @@ Implementada a partir do protótipo aprovado, na branch `melhorias-auditoria`.
   escuro: é documento, não tela.
 
 ---
+
+## Redesign de 17/12/2026: o mesmo padrão do Life
+
+Protótipo aprovado pelo Pedro ("LaCalle Finance · protótipo do redesign"), com uma única
+mudança pedida na hora: a cor. O Gold foi testado, o Pedro não gostou, e **o padrão passou a ser o
+azul real `#4169E1`** (texto da marca `#7292F5` no escuro e `#2C4BB5` no claro; texto branco sobre o
+azul). O Gold continua como opção no Perfil. Valem as regras do "Redesign v2" do brandbook do Life:
+
+- **Base escura** igual à do Life (`palette.js`): fundo `#080B0B`, chrome `#111716` (cabeçalho,
+  barra inferior, lateral), cartão `#1A211F`, elevado `#222B28`. O tema claro não mudou.
+- **Gradientes** só no topo do fundo (preso à página, não acompanha a rolagem), no botão primário,
+  na pílula selecionada, no quadrado dos ícones e nos anéis. **Cartões chapados.** São calculados do
+  acento escolhido no Perfil (`accentGradient`, `pillGradient`, `tileGradient`, `topGlow` em
+  `theme.js`), então valem em todas as cores do Perfil, não só na padrão.
+- **Barra inferior flutuante** (66 de altura, 12 das bordas, cantos de 24), sem `backdrop-filter`.
+- **Pílulas** de 32 (`Segmented`), **ícone de página** em quadrado de 44, **Mais como tela**, metas
+  com anel de progresso, transações com o ícone da categoria.
 
 ## Lacunas conhecidas
 
