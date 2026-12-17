@@ -36,7 +36,7 @@ export const TX2 = P.tx2;   // Text secondary · #9AA3AE
 // a hierarquia TX > TX2 > TX3 — e ainda assim medir acima de 4.5:1 nas três
 // superfícies reais onde aparece (ver tokens.test.js).
 export const TX3 = P.tx3;
-export const HDR = P.bg;  // Header/sidebar usam o Background, separados por borda de 1px
+export const HDR = P.chrome; // Cabeçalho, barra inferior e lateral: um degrau acima do fundo
 
 // LaCalle Finance accent — Brand System V2 (10/09/2026) fixa a identidade de
 // cor do Finance em Gold, a mesma calibrada pra nunca colidir com WARNING
@@ -191,3 +191,24 @@ export function accentText(accent, p = P) {
 }
 
 export { P, DARK, LIGHT };
+
+/**
+ * Gradientes do redesign de 17/12/2026 (os mesmos cinco lugares do Life): o topo
+ * do fundo, os gráficos, os anéis e coisas pequenas (botão primário, pílula
+ * selecionada, ícones). **Cartões ficam chapados.** Calculados a partir do acento
+ * ativo, para valerem nas sete cores que o Perfil oferece, e não só no dourado.
+ */
+const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");
+
+export const accentGradient = (accent) => `linear-gradient(180deg, ${mixHex("#FFFFFF", accent, 0.14)} 0%, ${accent} 100%)`;
+
+export const pillGradient = (accent, p = P) =>
+  `linear-gradient(180deg, ${mixHex(accent, p.card, p === DARK ? 0.28 : 0.2)} 0%, ${accentSurface(accent, p)} 100%)`;
+
+export const tileGradient = (p = P) => `linear-gradient(160deg, ${p.muted} 0%, ${p.c2} 100%)`;
+
+/** O brilho do topo da página: só no escuro; no claro não há. */
+export const topGlow = (accent, p = P) =>
+  p === DARK
+    ? `radial-gradient(130% 48% at 22% 7%, rgba(${rgbOf(accent)},0.22) 0%, rgba(${rgbOf(accent)},0.08) 42%, rgba(${rgbOf(accent)},0) 74%)`
+    : "none";

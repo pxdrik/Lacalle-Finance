@@ -15,8 +15,11 @@
 // atributo, que não aceita var(): seria reescrever todos eles.
 
 export const DARK = {
-  bg: "#0B0D0F", card: "#16191D", c2: "#1D2126", bd: "#262B31", bd2: "#31363D",
-  tx: "#F3F4F6", tx2: "#9AA3AE", tx3: "#848C96", muted: "#22272C",
+  // Redesign de 17/12/2026: a mesma base escura do LaCalle Life v2 (fundo, cartão,
+  // elevado, linhas e tintas), com o acento dourado do Finance por cima.
+  bg: "#080B0B", card: "#1A211F", c2: "#222B28", bd: "#2F3B37", bd2: "#66746F",
+  tx: "#F1F5F3", tx2: "#9BA8A3", tx3: "#8B9893", muted: "#2B3633",
+  chrome: "#111716", // cabeçalho, barra inferior e barra lateral
   gold: "#D4A017", // o dourado de texto e da marca (Finance accent · dark)
   success: "#34D399", warning: "#FBBF24", error: "#F87171",
   successSurface: "#1A332E", dangerSurface: "#362529", warningSurface: "#36301E",
@@ -28,6 +31,7 @@ export const DARK = {
 };
 
 export const LIGHT = {
+  chrome: "#FFFFFF",
   bg: "#E2E7ED", card: "#FFFFFF", c2: "#FFFFFF", bd: "#C2C9D2", bd2: "#76808D",
   tx: "#111111", tx2: "#374151", tx3: "#565E6B", muted: "#D6DCE4",
   // dourado de texto e da marca: o 500 oficial (#A87A0E) mede 3,2:1 no canvas; este, um passo
