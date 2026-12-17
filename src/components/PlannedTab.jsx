@@ -67,7 +67,7 @@ export default function PlannedTab({
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14, color: isPaid ? TX2 : TX, textDecoration: isPaid || isIgnored ? "line-through" : "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.desc}</div>
                       <div style={{ fontSize: 12, color: TX3, marginTop: 1, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                        <span>{item.cat}</span>
+                        <span style={{ minWidth: 0, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.cat}</span>
                         {item.recurring && <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>· <Repeat size={10} aria-hidden="true" />mensal{item.until ? ` até ${item.until}` : ""}</span>}
                         {isPaid && <span style={{ color: SUCCESS }}>· pago</span>}
                         {isIgnored && <span style={{ color: WARNING }}>· ignorado neste mês</span>}

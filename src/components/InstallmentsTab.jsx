@@ -53,7 +53,7 @@ export default function InstallmentsTab({
                           : <span className="num" style={{ fontSize: 13.5, fontWeight: 600, color: TX, flexShrink: 0 }}>{fmt(remainingVal)}</span>}
                       </div>
                       <div style={{ fontSize: 12, color: TX3, marginTop: 2, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                        <span>{inst.cat}</span>
+                        <span style={{ minWidth: 0, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{inst.cat}</span>
                         <span className="num">· {fmt(monthly)}/mês</span>
                         <span>· até {endDate}</span>
                       </div>

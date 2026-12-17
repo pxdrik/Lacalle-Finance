@@ -343,6 +343,12 @@ azul). O Gold continua como opção no Perfil. Valem as regras do "Redesign v2" 
 - **Pílulas** de 32 (`Segmented`), **ícone de página** em quadrado de 44, **Mais como tela**, metas
   com anel de progresso, transações com o ícone da categoria.
 
+## Categorias com figura (17/12/2026)
+
+Cada categoria tem uma figura 3D do Fluent Emoji (Microsoft, MIT, em `src/assets/categorias`),
+desenhada por um componente só (`CategoryIcon`, e `CatTile` quando vai num quadrado). Categoria
+criada pela pessoa usa a etiqueta. Ações e navegação continuam com ícones de linha.
+
 ## Lacunas conhecidas
 
 - **QA no navegador feito em 10/09/2026** (conta real do Pedro em produção),

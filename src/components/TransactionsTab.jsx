@@ -93,7 +93,7 @@ export default function TransactionsTab({
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14, fontWeight: 600, color: TX, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.desc}</div>
                       <div style={{ fontSize: 12, color: TX3, marginTop: 1, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                        <span>{t.cat}</span>
+                        <span style={{ minWidth: 0, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.cat}</span>
                         {invLabel && <span>· {invLabel}</span>}
                         {t.installmentId && <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>· <CreditCard size={10} aria-hidden="true" />parcelado</span>}
                         {t.plannedId && <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>· <Calendar size={10} aria-hidden="true" />previsto</span>}

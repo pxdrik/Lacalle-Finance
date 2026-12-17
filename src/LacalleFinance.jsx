@@ -109,7 +109,7 @@ import WishesTab from "./components/WishesTab";
 import TransactionsTab from "./components/TransactionsTab";
 import PlannedTab from "./components/PlannedTab";
 import PlanningTab from "./components/PlanningTab";
-import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, C2, onAccent, tileGradient } from "./lib/theme";
+import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, onAccent, tileGradient } from "./lib/theme";
 import { Card, Modal, CategoryIcon, AnimatedValue, InsightCard, Btn, BtnGhost, MoneyInput, toDecimalStr, DECISION_STATUS_COLOR, ProgressBar, LaCalleReveal, Comparison, EmptyState, TabPanel, DensityToggle, Segmented, IconButton, PageHeader, SectionTitle, Field, CatTile } from "./components/ui";
 import { DensityProvider } from "./lib/density";
 import { CATS, INV_TIPOS, parseNum, roundMoney, validateAmount, validateDate, validateText, validateInt, firstError, DATE_MIN, DATE_MAX, MAX_NOTES_LEN, MAX_PARCELAS } from "./lib/validation";
@@ -2508,7 +2508,7 @@ function MainApp({user,setUser}){
           <div style={{display:"flex",flexDirection:"column",gap:16}}>
             <PageHeader icon={Menu} title="Mais"/>
             <button type="button" onClick={()=>setShowProfile(true)} aria-label="Abrir o perfil" style={{display:"flex",alignItems:"center",gap:14,width:"100%",textAlign:"left",background:CARD,border:`1px solid ${BD}`,borderRadius:R_CARD,padding:16,cursor:"pointer",color:TX}}>
-              <span aria-hidden="true" style={{width:52,height:52,borderRadius:"50%",background:C2,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,fontWeight:600,flexShrink:0}}>{(user.name||"?").charAt(0).toUpperCase()}</span>
+              <span aria-hidden="true" style={{width:52,height:52,borderRadius:"50%",background:MUTED,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,fontWeight:600,flexShrink:0}}>{(user.name||"?").charAt(0).toUpperCase()}</span>
               <span style={{flex:1,minWidth:0}}><span style={{display:"block",fontSize:16,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.name}</span><span style={{display:"block",fontSize:12,color:TX3}}>{walletName}</span></span>
               <ChevronRight size={16} color={TX3} aria-hidden="true"/>
             </button>
