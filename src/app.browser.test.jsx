@@ -8,6 +8,8 @@ import { createFakeStorage } from "./test/fakeStorage.js";
 import { setViewport, DESKTOP_WIDTH, PHONE_WIDTHS, overflowX, hitTargetsAcross } from "./test/geometry.js";
 import { contrastRatio } from "./lib/theme.js";
 import { axeViolations } from "./test/axe.js";
+import { createTransaction, summary } from "./lib/financeApi.js";
+import { fmt } from "./lib/financialEngine.js";
 
 const h = vi.hoisted(() => ({ storage: null, invoke: null, signIn: null }));
 
@@ -482,6 +484,20 @@ describe("geometria da navegação", () => {
     fireEvent.click(within(nav).getByRole("button", { name: "Mais" }));
     fireEvent.click(await screen.findByRole("button", { name: /Previstos/ }));
     await waitFor(() => expect(within(nav).getByRole("button", { name: "Mais" }).getAttribute("aria-current")).toBe("page"));
+  });
+});
+
+describe("API do WhatsApp", () => {
+  test("o que a API grava aparece no app, com o mesmo saldo", async () => {
+    await setViewport(DESKTOP_WIDTH, 900);
+    const salario = { ...tx(1, "Salário", 1000), type: "Entrada" };
+    const { doc } = createTransaction({ tx: [salario] }, { type: "Saída", val: "25,50", desc: "Padaria da API", cat: "alimentacao" });
+    h.storage = createFakeStorage(doc);
+    await openApp();
+    const saldo = fmt(summary(doc).currentBalance);
+    expect(saldo).toContain("974,50");
+    await waitFor(() => expect(document.querySelector(".home-hero-main").textContent).toContain("974,50"), { timeout: 8000 });
+    expect(document.querySelector(".main-content").textContent).toContain("Padaria da API");
   });
 });
 
