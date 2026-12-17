@@ -109,7 +109,7 @@ import WishesTab from "./components/WishesTab";
 import TransactionsTab from "./components/TransactionsTab";
 import PlannedTab from "./components/PlannedTab";
 import PlanningTab from "./components/PlanningTab";
-import { BG, CARD, BD, BD2, TX, TX2, TX3, GOLD, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, ON_ACCENT, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, C2 } from "./lib/theme";
+import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, C2, onAccent } from "./lib/theme";
 import { Card, Modal, CategoryIcon, AnimatedValue, InsightCard, Btn, BtnGhost, MoneyInput, toDecimalStr, DECISION_STATUS_COLOR, ProgressBar, LaCalleReveal, Comparison, EmptyState, TabPanel, DensityToggle, Segmented, IconButton, PageHeader, SectionTitle, Field } from "./components/ui";
 import { DensityProvider } from "./lib/density";
 import { parseNum, roundMoney, validateAmount, validateDate, validateText, validateInt, firstError, DATE_MIN, DATE_MAX, MAX_NOTES_LEN, MAX_PARCELAS } from "./lib/validation";
@@ -137,9 +137,7 @@ const COLORS=P.categories;
 // hoje, recalculada a cada carregamento do app — nunca fica velha.
 const INV_TIPOS=["Aporte","Resgate","Rendimento"];
 const INV_TIPO_ICONS={"Aporte":PiggyBank,"Resgate":Undo2,"Rendimento":TrendingUp};
-// "gold" é a identidade fixa do Finance (Brand System V2, 10/09/2026) e o
-// padrão pra conta nova — as outras seis continuam existindo como
-// personalização por conta, não como identidade do produto.
+// Azul real é a cor do Finance e o padrão; as outras são personalização por conta.
 // PALETTES (as sete cores do perfil) mora em lib/theme.js, com o teste de contraste.
 // parseNum/DATE_MIN/DATE_MAX agora vêm de lib/validation.js (fonte única,
 // compartilhada com as validações de formulário e coberta por testes).
@@ -367,10 +365,10 @@ function MainApp({user,setUser}){
   const fullCats=useMemo(()=>[...CATS,...customCats],[customCats]);
   const catColor=c=>{const i=fullCats.indexOf(c);return i>=0?COLORS[i%COLORS.length]:TX3;};
 
-  const [accentKey,setAccentKey]=useState("gold");
+  const [accentKey,setAccentKey]=useState("royal");
   const [walletName,setWalletName]=useState("LaCalle Finance");
   const [onboardingDismissed,setOnboardingDismissed]=useState(false);
-  const accent=(PALETTES[accentKey]||PALETTES.gold).base;
+  const accent=(PALETTES[accentKey]||PALETTES.royal).base;
 
   // ---- Planejamento (estados) ----
   const [planTab,setPlanTab]=useState("geral");
@@ -462,7 +460,7 @@ function MainApp({user,setUser}){
     setAllPlanned(d.planned||[]);
     setAccounts(d.accounts?.length?d.accounts:DEFAULT_ACCOUNTS);
     setCustomCats(d.customCats||[]);
-    setAccentKey(d.accentKey||"gold");
+    setAccentKey(PALETTES[d.accentKey]?d.accentKey:"royal");
     setWalletName(d.walletName||"LaCalle Finance");
     setOnboardingDismissed(!!d.onboardingDismissed);
     const cutoff=Date.now()-TRASH_RETENTION_DAYS*24*60*60*1000;
@@ -1516,7 +1514,7 @@ function MainApp({user,setUser}){
     const newInst=d.inst||[];
     const newPlanned=d.planned||[];
     const newCustomCats=d.customCats||[];
-    const newAccentKey=d.accentKey||accentKey;
+    const newAccentKey=PALETTES[d.accentKey]?d.accentKey:accentKey;
     const newWalletName=d.walletName||walletName;
     const newUserName=d.name||user.name;
     const newTrash=d.trash||[];
@@ -1644,7 +1642,7 @@ function MainApp({user,setUser}){
       </details>
       {/* O botão parece inativo quando falta algo, mas não usa `disabled`: o
           clique sempre roda a validação, que diz exatamente o que falta. */}
-      <button type="button" onClick={quickAdd} disabled={isSubmittingTx} aria-disabled={!canAdd} aria-busy={isSubmittingTx} style={{width:"100%",height:48,borderRadius:R_BTN,border:"none",cursor:isSubmittingTx?"default":"pointer",fontSize:14,fontWeight:600,backgroundColor:!canAdd?MUTED:accent,backgroundImage:!canAdd?"none":accentGradient(accent),color:!canAdd?TX2:ON_ACCENT,opacity:isSubmittingTx?0.7:1}}>
+      <button type="button" onClick={quickAdd} disabled={isSubmittingTx} aria-disabled={!canAdd} aria-busy={isSubmittingTx} style={{width:"100%",height:48,borderRadius:R_BTN,border:"none",cursor:isSubmittingTx?"default":"pointer",fontSize:14,fontWeight:600,backgroundColor:!canAdd?MUTED:accent,backgroundImage:!canAdd?"none":accentGradient(accent),color:!canAdd?TX2:onAccent(accent),opacity:isSubmittingTx?0.7:1}}>
         {isSubmittingTx?"Adicionando...":isEditing?"Salvar alterações":qaCat==="Investimento"?`Adicionar ${qaInvTipo.toLowerCase()}`:`Adicionar ${qaType}`}
       </button>
     </div>
@@ -1666,7 +1664,7 @@ function MainApp({user,setUser}){
   if(!isLoaded)return(
     <div style={{background:BG,minHeight:"100vh",display:"flex",flexDirection:"column",alignItems:"center",justifyContent:"center",fontFamily:"'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif",gap:16}}>
       <FinanceMark size={40}/>
-      <div style={{color:TX,fontWeight:700,fontSize:17,letterSpacing:"-0.03em"}}>LaCalle <span style={{color:GOLD}}>Finance</span></div>
+      <div style={{color:TX,fontWeight:700,fontSize:17,letterSpacing:"-0.03em"}}>LaCalle <span style={{color:BRAND}}>Finance</span></div>
       {loadError?(
         <div role="alert" style={{display:"flex",flexDirection:"column",alignItems:"center",gap:12,maxWidth:320,textAlign:"center",padding:"0 20px"}}>
           <div style={{color:TX,fontSize:14,fontWeight:600}}>Não consegui carregar seus dados.</div>

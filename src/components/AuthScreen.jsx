@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Lock, AlertCircle, CheckCircle2 } from "lucide-react";
 import { supabase } from "../lib/supabaseClient";
-import { BG, CARD, BD, BD2, TX, TX2, TX3, GOLD, R_CARD, R_BTN, R_INPUT, EASE_OUT, SUCCESS, ERROR, PRESS_SCALE, SUCCESS_SURFACE, DANGER_SURFACE, tint, ON_ACCENT, PALETTES } from "../lib/theme";
+import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_INPUT, EASE_OUT, SUCCESS, ERROR, PRESS_SCALE, SUCCESS_SURFACE, DANGER_SURFACE, tint, PALETTES, onAccent } from "../lib/theme";
 import { FinanceMark } from "./Brand";
 import { Segmented, VISUALLY_HIDDEN } from "./ui";
 import { checkNewPassword } from "../lib/authRecovery";
@@ -211,7 +211,7 @@ export default function AuthScreen({ onLogin }) {
 }
 
 const labelStyle = { display: "block", fontSize: 12, color: TX2, marginBottom: 6, fontWeight: 500 };
-const primaryStyle = { width: "100%", height: 48, borderRadius: R_BTN, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600, marginTop: 4, background: PALETTES.gold.base, color: ON_ACCENT };
+const primaryStyle = { width: "100%", height: 48, borderRadius: R_BTN, border: "none", cursor: "pointer", fontSize: 14, fontWeight: 600, marginTop: 4, background: PALETTES.royal.base, color: onAccent(PALETTES.royal.base) };
 const linkStyle = { background: "none", border: "none", color: TX2, fontSize: 13, cursor: "pointer", textAlign: "center", minHeight: 44, textDecoration: "underline", textUnderlineOffset: 3 };
 
 /** Aviso de erro ou de informação: superfície do estado e texto na cor dele (padrão do Life). */
@@ -231,7 +231,7 @@ function AuthShell({ children }) {
     // de tela não tinha como pular direto para o formulário.
     <main style={{ background: BG, minHeight: "100dvh", display: "flex", alignItems: "center", justifyContent: "center", fontFamily: "'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif", padding: "32px 16px" }}>
       <style>{`
-        .wl-input:focus{outline:none;border-color:${GOLD}80 !important;box-shadow:0 0 0 3px ${GOLD}22;}
+        .wl-input:focus{outline:none;border-color:${BRAND}80 !important;box-shadow:0 0 0 3px ${BRAND}22;}
         .wl-btn{transition:filter .15s ${EASE_OUT}, transform .15s ${EASE_OUT};}
         .wl-btn:hover{filter:brightness(1.08);}
         .wl-btn:active{transform:scale(${PRESS_SCALE});}
@@ -252,7 +252,7 @@ function AuthShell({ children }) {
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14 }}>
           <FinanceMark size={44} />
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontWeight: 700, fontSize: 24, color: TX, letterSpacing: "-0.03em" }}>LaCalle <span style={{ color: GOLD }}>Finance</span></div>
+            <div style={{ fontWeight: 700, fontSize: 24, color: TX, letterSpacing: "-0.03em" }}>LaCalle <span style={{ color: BRAND }}>Finance</span></div>
             <div style={{ fontSize: 13, color: TX2, marginTop: 6 }}>Seu dinheiro, em todos os seus aparelhos</div>
           </div>
         </div>

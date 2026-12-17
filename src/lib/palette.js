@@ -16,11 +16,11 @@
 
 export const DARK = {
   // Redesign de 17/12/2026: a mesma base escura do LaCalle Life v2 (fundo, cartão,
-  // elevado, linhas e tintas), com o acento dourado do Finance por cima.
+  // elevado, linhas e tintas), com o azul real do Finance por cima.
   bg: "#080B0B", card: "#1A211F", c2: "#222B28", bd: "#2F3B37", bd2: "#66746F",
   tx: "#F1F5F3", tx2: "#9BA8A3", tx3: "#8B9893", muted: "#2B3633",
   chrome: "#111716", // cabeçalho, barra inferior e barra lateral
-  gold: "#D4A017", // o dourado de texto e da marca (Finance accent · dark)
+  brand: "#7292F5", // o azul de texto e da marca, mais claro que o azul real para ler no escuro
   success: "#34D399", warning: "#FBBF24", error: "#F87171",
   successSurface: "#1A332E", dangerSurface: "#362529", warningSurface: "#36301E",
   blue: "#3B82F6", violet: "#A78BFA", link: "#5EA1FF",
@@ -34,9 +34,8 @@ export const LIGHT = {
   chrome: "#FFFFFF",
   bg: "#E2E7ED", card: "#FFFFFF", c2: "#FFFFFF", bd: "#C2C9D2", bd2: "#76808D",
   tx: "#111111", tx2: "#374151", tx3: "#565E6B", muted: "#D6DCE4",
-  // dourado de texto e da marca: o 500 oficial (#A87A0E) mede 3,2:1 no canvas; este, um passo
-  // mais escuro (o hover do Finance), passa de 4,5:1 no canvas e no cartão
-  gold: "#846009",
+  // azul de texto e da marca, um passo abaixo do azul real para passar de 4,5:1 no canvas
+  brand: "#2C4BB5",
   success: "#065F46", warning: "#9A4608", error: "#B91C1C",
   successSurface: "#ECFDF5", dangerSurface: "#FEF2F2", warningSurface: "#FFFBEB",
   blue: "#1D4ED8", violet: "#6D28D9", link: "#1D4ED8",

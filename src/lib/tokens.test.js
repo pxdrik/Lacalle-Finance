@@ -16,7 +16,7 @@
 // ============================================================================
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { DARK, LIGHT, ON_ACCENT, ERROR_BG, SUCCESS_FILL, PALETTES, accentSurface, accentText, contrastRatio } from "./theme.js";
+import { DARK, LIGHT, ERROR_BG, SUCCESS_FILL, PALETTES, accentSurface, accentText, contrastRatio, onAccent } from "./theme.js";
 
 // Os dois temas (palette.js): o escuro de sempre e o claro, desde 24/11/2026.
 const THEMES = [["escuro", DARK], ["claro", LIGHT]];
@@ -57,9 +57,9 @@ const pairsOf = p => [
   [p.tx3, p.bg, 4.5, "texto terciário na página"],
   [p.tx3, p.card, 4.5, "texto terciário num card"],
   [p.tx3, p.c2, 4.5, "texto terciário numa superfície elevada"],
-  // Dourado de texto: o "Finance" do logotipo e os textos da marca.
-  [p.gold, p.bg, 4.5, "dourado de texto na página"],
-  [p.gold, p.card, 4.5, "dourado de texto num card"],
+  // Azul de texto: o "Finance" do logotipo e os textos da marca.
+  [p.brand, p.bg, 4.5, "azul de texto na página"],
+  [p.brand, p.card, 4.5, "azul de texto num card"],
   // Estados sólidos: branco não sustenta 4,5:1 sobre o token de ícone (mesma divergência do Life).
   [WHITE, ERROR_BG, 4.5, "rótulo do botão destrutivo"],
   [WHITE, SUCCESS_FILL, 3, "ícone \"concluído\" sobre o preenchimento (gráfico, não texto)"],
@@ -102,7 +102,7 @@ for (const [name, p] of THEMES) {
 describe("PALETTES — contraste por accent", () => {
   for (const [key, { base }] of Object.entries(PALETTES)) {
     test(`accent "${key}" (${base}): rótulo Ink sobre o accent atinge 4.5:1`, () => {
-      assert.ok(contrast(ON_ACCENT, base) >= 4.5, `Ink sobre ${base} mede ${contrast(ON_ACCENT, base).toFixed(2)}:1`);
+      assert.ok(contrast(onAccent(base), base) >= 4.5, `texto sobre ${base} mede ${contrast(onAccent(base), base).toFixed(2)}:1`);
     });
     for (const [name, p] of THEMES) {
       test(`accent "${key}" no ${name}: texto do item escolhido sobre o fundo tingido atinge 4.5:1`, () => {

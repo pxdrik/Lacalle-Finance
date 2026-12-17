@@ -336,14 +336,16 @@ Implementada a partir do protótipo aprovado, na branch `melhorias-auditoria`.
 ## Redesign de 17/12/2026: o mesmo padrão do Life
 
 Protótipo aprovado pelo Pedro ("LaCalle Finance · protótipo do redesign"), com uma única
-mudança: **o dourado continua o padrão**. Valem as regras do "Redesign v2" do brandbook do Life:
+mudança pedida na hora: a cor. O Gold foi testado, o Pedro não gostou, e **o padrão passou a ser o
+azul real `#4169E1`** (texto da marca `#7292F5` no escuro e `#2C4BB5` no claro; texto branco sobre o
+azul). O Gold continua como opção no Perfil. Valem as regras do "Redesign v2" do brandbook do Life:
 
 - **Base escura** igual à do Life (`palette.js`): fundo `#080B0B`, chrome `#111716` (cabeçalho,
   barra inferior, lateral), cartão `#1A211F`, elevado `#222B28`. O tema claro não mudou.
 - **Gradientes** só no topo do fundo (preso à página, não acompanha a rolagem), no botão primário,
   na pílula selecionada, no quadrado dos ícones e nos anéis. **Cartões chapados.** São calculados do
   acento escolhido no Perfil (`accentGradient`, `pillGradient`, `tileGradient`, `topGlow` em
-  `theme.js`), então valem nas sete cores, não só no dourado.
+  `theme.js`), então valem em todas as cores do Perfil, não só na padrão.
 - **Barra inferior flutuante** (66 de altura, 12 das bordas, cantos de 24), sem `backdrop-filter`.
 - **Pílulas** de 32 (`Segmented`), **ícone de página** em quadrado de 44, **Mais como tela**, metas
   com anel de progresso, transações com o ícone da categoria.

@@ -38,15 +38,10 @@ export const TX2 = P.tx2;   // Text secondary · #9AA3AE
 export const TX3 = P.tx3;
 export const HDR = P.chrome; // Cabeçalho, barra inferior e lateral: um degrau acima do fundo
 
-// LaCalle Finance accent — Brand System V2 (10/09/2026) fixa a identidade de
-// cor do Finance em Gold, a mesma calibrada pra nunca colidir com WARNING
-// (mesma família âmbar/marrom, Gold mais claro/saturado). Substitui o antigo
-// TEAL/TEAL2 (na verdade azul, nunca teal — nome já era enganoso antes do
-// V2). GOLD é o accent ativo em tela; GOLD2 é o 500 "de catálogo" (claro),
-// usado onde o tom mais denso funciona melhor (gradientes, texto sobre claro).
-export const GOLD = P.gold;  // Finance accent para texto e marca: #D4A017 no escuro, #846009 no claro (palette.js)
-export const GOLD2 = "#A87A0E"; // Finance accent · 500 (oficial/catálogo, claro)
-export const HOVER = "#8A640C"; // Finance accent · hover/pressed, mais escuro
+// Cor do Finance: azul real desde 17/12/2026 (antes, Gold). BRAND é o tom de texto
+// e da marca; o acento ativo em tela vem de PALETTES, escolhido no Perfil.
+export const BRAND = P.brand;
+export const HOVER = "#2F4FC0"; // hover/pressed do azul real
 
 // ---- Radius — pág. 23 (8 / 12 / 16 / 20 / 24, nunca valores intermediários)
 export const R_CARD = 16;  // Card padrão
@@ -76,7 +71,7 @@ export const tint = alpha => `rgba(${P.tint},${alpha})`;
 export const SI = { background: tint(0.03), border: `1px solid ${BD2}`, borderRadius: R_INPUT, padding: "12px 15px", color: TX, fontSize: 13.5, width: "100%", boxSizing: "border-box" };
 export const cardStyle = { background: CARD, border: `1px solid ${BD}`, borderRadius: R_CARD, padding: 16, boxShadow: "none" };
 
-export const AccentContext = createContext(GOLD);
+export const AccentContext = createContext(BRAND);
 export const useAccent = () => useContext(AccentContext);
 
 // IBM Plex Sans é a tipografia institucional da LaCalle — Brand System V2,
@@ -158,10 +153,12 @@ export function mixHex(fg, bg, t) {
 }
 
 // ---- Accent escolhido pela pessoa ------------------------------------------
-// As sete opções do perfil. Gold é a identidade do Finance e o padrão de
-// conta nova (Brand System V2); as outras seis são personalização.
+// As cores do Perfil. Azul real é a identidade do Finance e o padrão. O Gold, que foi
+// o padrão até 17/12/2026, ficou como "ouro": quem tem a chave antiga "gold" gravada
+// (toda conta, por ser o padrão) cai no azul, sem migração.
 export const PALETTES = {
-  gold: { name: "Gold", base: "#D4A017", dark: "#8A640C" },
+  royal: { name: "Azul real", base: "#4169E1", dark: "#2F4FC0" },
+  ouro: { name: "Gold", base: "#D4A017", dark: "#8A640C" },
   blue: { name: "Azul", base: "#3B82F6", dark: "#2563EB" },
   teal: { name: "Teal", base: "#2DD4BF", dark: "#14B8A6" },
   purple: { name: "Roxo", base: "#8B5CF6", dark: "#7C3AED" },
@@ -196,11 +193,17 @@ export { P, DARK, LIGHT };
  * Gradientes do redesign de 17/12/2026 (os mesmos cinco lugares do Life): o topo
  * do fundo, os gráficos, os anéis e coisas pequenas (botão primário, pílula
  * selecionada, ícones). **Cartões ficam chapados.** Calculados a partir do acento
- * ativo, para valerem nas sete cores que o Perfil oferece, e não só no dourado.
+ * ativo, para valerem em todas as cores do Perfil, e não só na padrão.
  */
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");
 
-export const accentGradient = (accent) => `linear-gradient(180deg, ${mixHex("#FFFFFF", accent, 0.14)} 0%, ${accent} 100%)`;
+/** Cor do texto sobre o acento cheio: a de maior contraste (no azul real, branco). */
+export const onAccent = (accent) => (contrastRatio("#FFFFFF", accent) > contrastRatio(ON_ACCENT, accent) ? "#FFFFFF" : ON_ACCENT);
+
+// Com texto branco o gradiente escurece para baixo; clarear o topo derrubaria o contraste.
+export const accentGradient = (accent) => (onAccent(accent) === ON_ACCENT
+  ? `linear-gradient(180deg, ${mixHex("#FFFFFF", accent, 0.14)} 0%, ${accent} 100%)`
+  : `linear-gradient(180deg, ${accent} 0%, ${mixHex("#000000", accent, 0.14)} 100%)`);
 
 export const pillGradient = (accent, p = P) =>
   `linear-gradient(180deg, ${mixHex(accent, p.card, p === DARK ? 0.28 : 0.2)} 0%, ${accentSurface(accent, p)} 100%)`;
