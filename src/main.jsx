@@ -14,6 +14,9 @@ import "@fontsource/ibm-plex-mono/700.css";
 import "./index.css";
 import LacalleFinance from "./LacalleFinance.jsx";
 import { P, IS_LIGHT } from "./lib/palette.js";
+import { startAutoUpdate } from "./lib/autoUpdate.js";
+
+if (import.meta.env.PROD) startAutoUpdate();
 
 // O tema é escolhido uma vez, ao abrir (lib/palette.js): página e campos nativos seguem o mesmo.
 document.documentElement.style.setProperty("--lf-page", P.bg);
