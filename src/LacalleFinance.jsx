@@ -118,6 +118,7 @@ import { shouldFlushOnHide, shouldWarnBeforeUnload } from "./lib/autosaveGuard";
 import WalletArt from "./components/WalletArt";
 import { buildMonthlyReport } from "./lib/report";
 import { downloadReportPdf } from "./lib/reportPdf";
+import { holdUpdateWhile } from "./lib/autoUpdate";
 import { createSyncEngine, localCopy, hasPendingLocalCopy, clearLocalCopies } from "./lib/syncEngine";
 import { validateBackup, buildBackup } from "./lib/backupValidation";
 import { parseCsvLine, csvRowToTx, buildTxCsv } from "./lib/csv";
@@ -514,6 +515,9 @@ function MainApp({user,setUser}){
     },1200);
     return()=>{if(saveTimerRef.current)clearTimeout(saveTimerRef.current);};
   },[allTx,wishes,allInst,allPlanned,customCats,user.name,accentKey,walletName,accounts,trash,onboardingDismissed,isLoaded]); // eslint-disable-line react-hooks/exhaustive-deps -- só os dados disparam o salvamento; as funções são lidas atuais
+
+  // Atualização automática (lib/autoUpdate.js): não recarrega com mudança ainda na espera.
+  useEffect(()=>holdUpdateWhile(()=>saveTimerRef.current!==null||engine.isBusy()));
 
   // ---- BUG-02: ao esconder a aba, grava na hora o que ainda estava no
   // intervalo de espera (1,2 s), em vez de arriscar perder no fechamento.
