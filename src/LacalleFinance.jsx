@@ -109,7 +109,7 @@ import WishesTab from "./components/WishesTab";
 import TransactionsTab from "./components/TransactionsTab";
 import PlannedTab from "./components/PlannedTab";
 import PlanningTab from "./components/PlanningTab";
-import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, onAccent, iconTile } from "./lib/theme";
+import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, ACCENT, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, onAccent, iconTile } from "./lib/theme";
 import { Card, Modal, CategoryIcon, AnimatedValue, InsightCard, Btn, BtnGhost, MoneyInput, toDecimalStr, DECISION_STATUS_COLOR, ProgressBar, LaCalleReveal, Comparison, EmptyState, TabPanel, DensityToggle, Segmented, IconButton, PageHeader, SectionTitle, Field, CatTile, CatColorContext } from "./components/ui";
 import { DensityProvider } from "./lib/density";
 import { CATS, INV_TIPOS, parseNum, roundMoney, validateAmount, validateDate, validateText, validateInt, firstError, DATE_MIN, DATE_MAX, MAX_NOTES_LEN, MAX_PARCELAS } from "./lib/validation";
@@ -136,8 +136,6 @@ const COLORS=P.categories;
 // dispositivo: sempre 12 meses pra trás e 36 meses pra frente a partir de
 // hoje, recalculada a cada carregamento do app — nunca fica velha.
 const INV_TIPO_ICONS={"Aporte":PiggyBank,"Resgate":Undo2,"Rendimento":TrendingUp};
-// Azul real é a cor do Finance e o padrão; as outras são personalização por conta.
-// PALETTES (as sete cores do perfil) mora em lib/theme.js, com o teste de contraste.
 // parseNum/DATE_MIN/DATE_MAX agora vêm de lib/validation.js (fonte única,
 // compartilhada com as validações de formulário e coberta por testes).
 // Gerador de ID: Date.now() sozinho pode colidir se dois itens forem criados
@@ -364,10 +362,9 @@ function MainApp({user,setUser}){
   const fullCats=useMemo(()=>[...CATS,...customCats],[customCats]);
   const catColor=c=>{const i=fullCats.indexOf(c);return i>=0?COLORS[i%COLORS.length]:TX3;};
 
-  const [accentKey,setAccentKey]=useState("royal");
   const [walletName,setWalletName]=useState("LaCalle Finance");
   const [onboardingDismissed,setOnboardingDismissed]=useState(false);
-  const accent=(PALETTES[accentKey]||PALETTES.royal).base;
+  const accent=ACCENT;
 
   // ---- Planejamento (estados) ----
   const [planTab,setPlanTab]=useState("geral");
@@ -450,7 +447,7 @@ function MainApp({user,setUser}){
   // O estado da tela no formato do documento salvo. Lido por ref pelos
   // ouvintes registrados uma vez só (visibilidade, salvar agora).
   const docRef=useRef(null);
-  docRef.current={tx:allTx,wishes,inst:allInst,planned:allPlanned,trash,customCats,name:user.name,accentKey,walletName,accounts,onboardingDismissed};
+  docRef.current={tx:allTx,wishes,inst:allInst,planned:allPlanned,trash,customCats,name:user.name,walletName,accounts,onboardingDismissed};
 
   const applyDoc=d=>{
     setAllTx(d.tx||[]);
@@ -459,7 +456,6 @@ function MainApp({user,setUser}){
     setAllPlanned(d.planned||[]);
     setAccounts(d.accounts?.length?d.accounts:DEFAULT_ACCOUNTS);
     setCustomCats(d.customCats||[]);
-    setAccentKey(PALETTES[d.accentKey]?d.accentKey:"royal");
     setWalletName(d.walletName||"LaCalle Finance");
     setOnboardingDismissed(!!d.onboardingDismissed);
     const cutoff=Date.now()-TRASH_RETENTION_DAYS*24*60*60*1000;
@@ -512,7 +508,7 @@ function MainApp({user,setUser}){
       if(status==="error")showToast("Falha ao salvar na nuvem. Toque no ícone de atualizar ao lado do status para tentar de novo.","error");
     },1200);
     return()=>{if(saveTimerRef.current)clearTimeout(saveTimerRef.current);};
-  },[allTx,wishes,allInst,allPlanned,customCats,user.name,accentKey,walletName,accounts,trash,onboardingDismissed,isLoaded]); // eslint-disable-line react-hooks/exhaustive-deps -- só os dados disparam o salvamento; as funções são lidas atuais
+  },[allTx,wishes,allInst,allPlanned,customCats,user.name,walletName,accounts,trash,onboardingDismissed,isLoaded]); // eslint-disable-line react-hooks/exhaustive-deps -- só os dados disparam o salvamento; as funções são lidas atuais
 
   // Atualização automática (lib/autoUpdate.js): não recarrega com mudança ainda na espera.
   useEffect(()=>holdUpdateWhile(()=>saveTimerRef.current!==null||engine.isBusy()));
@@ -1470,7 +1466,7 @@ function MainApp({user,setUser}){
   };
   const exportAllBackup=()=>{
     try{
-      const data=buildBackup({tx:allTx,wishes,inst:allInst,planned:allPlanned,customCats,name:user.name,accentKey,walletName,accounts,trash,onboardingDismissed});
+      const data=buildBackup({tx:allTx,wishes,inst:allInst,planned:allPlanned,customCats,name:user.name,walletName,accounts,trash,onboardingDismissed});
       const json=JSON.stringify(data,null,2);
       const blob=new Blob([json],{type:"application/json"});
       const url=URL.createObjectURL(blob);const a=document.createElement("a");
@@ -1516,7 +1512,6 @@ function MainApp({user,setUser}){
     const newInst=d.inst||[];
     const newPlanned=d.planned||[];
     const newCustomCats=d.customCats||[];
-    const newAccentKey=PALETTES[d.accentKey]?d.accentKey:accentKey;
     const newWalletName=d.walletName||walletName;
     const newUserName=d.name||user.name;
     const newTrash=d.trash||[];
@@ -1526,7 +1521,6 @@ function MainApp({user,setUser}){
     setAllPlanned(newPlanned);
     setAccounts(d.accounts?.length?d.accounts:DEFAULT_ACCOUNTS);
     setCustomCats(newCustomCats);
-    setAccentKey(newAccentKey);
     setWalletName(newWalletName);
     setUser(u=>({...u,name:newUserName}));
     setTrash(newTrash);
@@ -2379,13 +2373,6 @@ function MainApp({user,setUser}){
               <button onClick={addAccount} aria-label="Adicionar conta" style={{background:tint(0.05),border:`1px solid ${BD2}`,color:accentText(accent),borderRadius:R_INPUT,padding:"0 18px",cursor:"pointer"}}><Plus size={16}/></button>
             </div>
 
-            <div style={{fontSize:11,fontWeight:700,letterSpacing:"0.05em",textTransform:"uppercase",color:TX2,marginBottom:10}}>Cor de destaque</div>
-            <div style={{display:"flex",gap:10,marginBottom:22,flexWrap:"wrap"}}>
-              {Object.entries(PALETTES).map(([key,p])=>(
-                <button key={key} onClick={()=>setAccentKey(key)} title={p.name} className="touch-44" style={{width:28,height:28,borderRadius:"50%",border:accentKey===key?`2px solid ${TX}`:"2px solid transparent",background:p.base,cursor:"pointer",padding:0}}/>
-              ))}
-            </div>
-
             <div style={{fontSize:11,fontWeight:700,letterSpacing:"0.05em",textTransform:"uppercase",color:TX2,marginBottom:10}}>Tamanho dos botões</div>
             <div style={{marginBottom:26}}><DensityToggle/></div>
 
@@ -2524,7 +2511,7 @@ function MainApp({user,setUser}){
             <span className="more-ico"><Trash2 size={18} aria-hidden="true"/></span><span style={{flex:1}}><span className="more-t">Lixeira</span><span className="more-h">Itens apagados nos últimos {TRASH_RETENTION_DAYS} dias</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
           </button>
           <button type="button" className="more-row" onClick={()=>{setShowProfile(true);}}>
-            <span className="more-ico"><Settings size={18} aria-hidden="true"/></span><span style={{flex:1}}><span className="more-t">Perfil</span><span className="more-h">Nome, cor, densidade, backup e conta</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
+            <span className="more-ico"><Settings size={18} aria-hidden="true"/></span><span style={{flex:1}}><span className="more-t">Perfil</span><span className="more-h">Nome, densidade, backup e conta</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
           </button>
             </div>
             <div className="more-list" style={{background:CARD,border:`1px solid ${BD}`,borderRadius:R_CARD,overflow:"hidden"}}>

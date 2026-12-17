@@ -39,7 +39,7 @@ export const TX3 = P.tx3;
 export const HDR = P.chrome; // Cabeçalho, barra inferior e lateral: um degrau acima do fundo
 
 // Cor do Finance: azul real desde 17/12/2026 (antes, Gold). BRAND é o tom de texto
-// e da marca; o acento ativo em tela vem de PALETTES, escolhido no Perfil.
+// e da marca; o acento em tela é ACCENT.
 export const BRAND = P.brand;
 export const HOVER = "#2F4FC0"; // hover/pressed do azul real
 
@@ -153,19 +153,8 @@ export function mixHex(fg, bg, t) {
 }
 
 // ---- Accent escolhido pela pessoa ------------------------------------------
-// As cores do Perfil. Azul real é a identidade do Finance e o padrão. O Gold, que foi
-// o padrão até 17/12/2026, ficou como "ouro": quem tem a chave antiga "gold" gravada
-// (toda conta, por ser o padrão) cai no azul, sem migração.
-export const PALETTES = {
-  royal: { name: "Azul real", base: "#4169E1", dark: "#2F4FC0" },
-  ouro: { name: "Gold", base: "#D4A017", dark: "#8A640C" },
-  blue: { name: "Azul", base: "#3B82F6", dark: "#2563EB" },
-  teal: { name: "Teal", base: "#2DD4BF", dark: "#14B8A6" },
-  purple: { name: "Roxo", base: "#8B5CF6", dark: "#7C3AED" },
-  pink: { name: "Rosa", base: "#EC4899", dark: "#DB2777" },
-  orange: { name: "Laranja", base: "#FBBF24", dark: "#FBBF24" },
-  green: { name: "Verde", base: "#34D399", dark: "#16A34A" },
-};
+// Uma cor só: a escolha no Perfil saiu em 18/12/2026.
+export const ACCENT = "#4169E1"; // azul real
 
 /** Fundo tingido do accent: 14% sobre o card, mesma conta do accent-surface do Life. */
 export const accentSurface = (accent, p = P) => mixHex(accent, p.card, 0.14);
@@ -193,7 +182,7 @@ export { P, DARK, LIGHT };
  * Gradientes do redesign de 17/12/2026 (os mesmos cinco lugares do Life): o topo
  * do fundo, os gráficos, os anéis e coisas pequenas (botão primário, pílula
  * selecionada, ícones). **Cartões ficam chapados.** Calculados a partir do acento
- * ativo, para valerem em todas as cores do Perfil, e não só na padrão.
+ * ativo.
  */
 const rgbOf = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");
 

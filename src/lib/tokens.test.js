@@ -1,6 +1,6 @@
 // ============================================================================
 // tokens.test.js — contraste dos tokens de cor de theme.js contra o WCAG 2.2,
-// e das paletas de "accent" selecionáveis pelo usuário (PALETTES, em
+// e do acento (ACCENT, em
 // LacalleFinance.jsx) contra o botão primário que elas pintam.
 //
 // Espelha src/design-system/tokens.test.ts do LaCalle Life: os números vêm
@@ -16,7 +16,7 @@
 // ============================================================================
 import { test, describe } from "node:test";
 import assert from "node:assert/strict";
-import { DARK, LIGHT, ERROR_BG, SUCCESS_FILL, PALETTES, accentSurface, accentText, contrastRatio, onAccent } from "./theme.js";
+import { DARK, LIGHT, ERROR_BG, SUCCESS_FILL, ACCENT, accentSurface, accentText, contrastRatio, onAccent } from "./theme.js";
 
 // Os dois temas (palette.js): o escuro de sempre e o claro, desde 24/11/2026.
 const THEMES = [["escuro", DARK], ["claro", LIGHT]];
@@ -94,13 +94,13 @@ for (const [name, p] of THEMES) {
 }
 
 /**
- * PALETTES (theme.js) é a lista de accents que a pessoa escolhe no perfil.
+ * ACCENT (theme.js) é a cor de destaque do app.
  * Cada uma pinta o botão primário (BG por cima, cf. Btn em ui.jsx) e, desde
  * a troca dos seletores feitos à mão por Segmented, o fundo tingido do item
  * escolhido, com o texto em accentText(accent).
  */
-describe("PALETTES — contraste por accent", () => {
-  for (const [key, { base }] of Object.entries(PALETTES)) {
+describe("ACCENT — contraste", () => {
+  for (const [key, base] of [["azul", ACCENT]]) {
     test(`accent "${key}" (${base}): rótulo Ink sobre o accent atinge 4.5:1`, () => {
       assert.ok(contrast(onAccent(base), base) >= 4.5, `texto sobre ${base} mede ${contrast(onAccent(base), base).toFixed(2)}:1`);
     });

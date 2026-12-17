@@ -23,7 +23,7 @@ os valores de produção em vez de duplicá-los no teste.
 | --- | --- |
 | `src/components/LogoSymbol.jsx` | O símbolo oficial (Proposta 01), traçado do raster do PDF — mesma ressalva do Life: não existe vetor oficial ainda, e o comentário do arquivo já cita a pág. 51 sobre isso. `fill="currentColor"`, nunca recolorido no acento. |
 | `src/lib/theme.js` | Todos os tokens de cor, raio, sombra e motion, com a razão de cada valor comentada inline. |
-| `src/lib/tokens.test.js` | Contraste de cada token e de cada opção de `PALETTES` contra WCAG 2.2. |
+| `src/lib/tokens.test.js` | Contraste de cada token e do `ACCENT` contra WCAG 2.2. |
 | `src/components/ui.jsx` | Componentes compartilhados: `Card`, `Btn`, `BtnGhost`, `StatTile`, `Modal`, contagem animada. |
 | `src/components/AuthScreen.jsx` | Login/cadastro — formulário simples, sem copy de marketing. |
 
@@ -31,38 +31,10 @@ os valores de produção em vez de duplicá-los no teste.
 
 ## As divergências
 
-### 1. O acento não é único — é escolhido pela pessoa no perfil
+### 1. O acento é um só
 
-**Atualizado em 17/12/2026:** a cor do Finance é o **azul real `#4169E1`**, padrão de conta
-nova, da tela de login e de `BRAND` em `theme.js` (texto da marca). Substitui o Gold que o Brand
-System V2 tinha fixado em 10/09/2026, e diverge dele. As cores do Perfil continuam **como
-personalização por conta**, não como identidade do produto:
-
-A pág. 19 do Brand System atribui um acento fixo por submarca. O Finance tem
-oito (`PALETTES` em `theme.js`: Azul real, Gold, Azul, Teal, Roxo, Rosa,
-Laranja, Verde), e a pessoa escolhe qual usa no próprio perfil — Azul real é o
-padrão pra conta nova — `AccentContext` expõe o valor corrente para `Btn` e
-qualquer componente que precise dele.
-
-**Por que a divergência existe e fica:** o Finance é uma ferramenta
-compartilhada dentro de uma relação/família — mais de uma pessoa usa a mesma
-lógica de produto em contas diferentes — e a cor de destaque é o jeito mais
-simples de cada uma reconhecer a própria conta à distância, sem depender de
-nome ou avatar. Isto não é "o acento virou decoração": continua havendo só
-**um** acento ativo por vez, na mesma proporção de escassez que a pág. 20
-pede — o que muda é qual dos oito ele é.
-
-**O que isto exige, e já está feito:** cada uma das oito opções precisa
-sustentar 4,5:1 como rótulo de botão (Ink ou branco por cima, o que `onAccent` escolher), exatamente como o
-acento único do Life precisa. `tokens.test.js` lê `PALETTES` direto do código
-— igual a como lê os tokens de `theme.js` — e testa todas, não só a
-padrão. Uma oitava opção que alguém adicionar sem medir quebra o
-build sozinha.
-
-Nota: **Verde (`#34D399`) é uma das oito opções.** Ele coincide com o acento
-do Life. Não é um problema — Finance e Life não aparecem lado a lado na
-mesma tela — mas vale saber que "verde LaCalle" deixou de identificar um
-produto específico assim que virou uma cor escolhível aqui.
+O azul real `#4169E1` (`ACCENT` em `theme.js`). A escolha de cor no Perfil existiu até
+18/12/2026 e saiu a pedido do Pedro. O Brand System V2 ainda cita Gold para o Finance: o app diverge.
 
 ### 2. A tinta sobre o acento é Ink (`BG`), não branco — mesma razão do Life
 
@@ -151,7 +123,7 @@ Por isso:
 - [x] Contraste de texto primário/secundário/terciário nas três superfícies
       reais — `tokens.test.js`, 3 pares × 3 níveis
 - [x] Contraste do rótulo do botão primário para as seis opções de acento —
-      `tokens.test.js`, lendo `PALETTES` do código-fonte
+      `tokens.test.js`, lendo `ACCENT` do código-fonte
 - [x] Tinta Ink sobre o acento, não branco — `Btn` em `ui.jsx`
 - [x] Ícones de uma única biblioteca linear (Lucide) — único import em todo
       `LacalleFinance.jsx` e `ui.jsx`
@@ -304,11 +276,8 @@ Implementada a partir do protótipo aprovado, na branch `melhorias-auditoria`.
   escolhido com a superfície do estado (`SUCCESS_SURFACE`,
   `DANGER_SURFACE`, `accentSurface`) e o texto na cor. Branco sobre verde,
   vermelho ou Gold claros media de 1,67:1 a 2,77:1.
-- **Acento escolhido pela pessoa:** texto na cor do acento usa
-  `accentText(accent)`, que clareia até 4,75:1 sobre `accentSurface`. Azul,
-  roxo e rosa na cor cheia ficavam abaixo de 4,5:1. Isso responde à nota da
-  V1.2 abaixo: cada acento escolhível ganha o mesmo tratamento, por fórmula,
-  e `tokens.test.js` mede os sete.
+- **Texto no acento:** usa `accentText(accent)`, que clareia até 4,75:1 sobre
+  `accentSurface`; `tokens.test.js` mede.
 - **Formulários em folha** (`Modal align="sheet"`, sobre `<dialog>`), com
   rótulo visível ligado a cada campo. Exclusão de item é em dois toques
   (`useArmed`), com Desfazer no aviso.
@@ -331,14 +300,14 @@ Implementada a partir do protótipo aprovado, na branch `melhorias-auditoria`.
 Protótipo aprovado pelo Pedro ("LaCalle Finance · protótipo do redesign"), com uma única
 mudança pedida na hora: a cor. O Gold foi testado, o Pedro não gostou, e **o padrão passou a ser o
 azul real `#4169E1`** (texto da marca `#7292F5` no escuro e `#2C4BB5` no claro; texto branco sobre o
-azul). O Gold continua como opção no Perfil. Valem as regras do "Redesign v2" do brandbook do Life:
+azul). Valem as regras do "Redesign v2" do brandbook do Life:
 
 - **Base escura** igual à do Life (`palette.js`): fundo `#080B0B`, chrome `#111716` (cabeçalho,
   barra inferior, lateral), cartão `#1A211F`, elevado `#222B28`. O tema claro não mudou.
 - **Gradientes** só no topo do fundo (preso à página, não acompanha a rolagem), no botão primário,
   na pílula selecionada, no quadrado dos ícones e nos anéis. **Cartões chapados.** São calculados do
   acento escolhido no Perfil (`accentGradient`, `pillGradient`, `tileGradient`, `topGlow` em
-  `theme.js`), então valem em todas as cores do Perfil, não só na padrão.
+  `theme.js`), e não há mais outras cores para escolher.
 - **Barra inferior flutuante** (66 de altura, 12 das bordas, cantos de 24), sem `backdrop-filter`.
 - **Pílulas** de 32 (`Segmented`), **ícone de página** em quadrado de 44, **Mais como tela**, metas
   com anel de progresso, transações com o ícone da categoria.
