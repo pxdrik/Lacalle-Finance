@@ -112,7 +112,7 @@ export function Segmented({ options, value, onChange, ariaLabel, size = "md", sc
           : { ...tones[tone], borderColor: tones[tone].color };
         return (
           <button key={String(o.value)} type="button" aria-pressed={on} onClick={() => onChange(o.value)} className="touch-44"
-            style={{ flex: scroll ? "0 0 auto" : 1, minWidth: 0, height: 32, border: "1px solid transparent", borderRadius: 999, cursor: "pointer", fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, paddingInline: 16, transition: `background .15s ${EASE_OUT}, color .15s ${EASE_OUT}`, ...(on ? onStyle : { background: CARD, color: TX2 }) }}>
+            style={{ flex: scroll ? "0 0 auto" : 1, minWidth: 0, height: 32, borderWidth: 1, borderStyle: "solid", borderColor: "transparent", borderRadius: 999, cursor: "pointer", fontSize: 13, fontWeight: 500, whiteSpace: "nowrap", display: "flex", alignItems: "center", justifyContent: "center", gap: 6, paddingInline: 16, transition: `background .15s ${EASE_OUT}, color .15s ${EASE_OUT}`, ...(on ? onStyle : { background: CARD, color: TX2 }) }}>
             {Icon && <Icon size={14} aria-hidden="true" />}{o.label}
           </button>
         );

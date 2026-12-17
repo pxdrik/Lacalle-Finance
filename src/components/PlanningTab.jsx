@@ -140,7 +140,7 @@ export default function PlanningTab({
                 const uniqueColors = [...new Set(cell.events.map(e => e.color))].slice(0, 4);
                 return (
                   <button key={i} onClick={() => cell.events.length && setSelectedCalDay(cell.dateStr)} style={{ aspectRatio: "1", borderRadius: 12, border: isToday ? `1.5px solid ${accent}` : `1px solid ${BD}`, background: isToday ? `${accent}14` : tint(0.02), cursor: cell.events.length ? "pointer" : "default", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", padding: 4, gap: 3 }}>
-                    <span style={{ fontSize: 12, fontWeight: isToday ? 800 : 600, color: isToday ? accent : TX2 }}>{cell.day}</span>
+                    <span style={{ fontSize: 12, fontWeight: isToday ? 800 : 600, color: isToday ? accentText(accent) : TX2 }}>{cell.day}</span>
                     {uniqueColors.length > 0 && (
                       <div style={{ display: "flex", gap: 2 }}>
                         {uniqueColors.map((c, j) => <span key={j} style={{ width: 5, height: 5, borderRadius: "50%", background: c }} />)}

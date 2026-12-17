@@ -465,6 +465,16 @@ describe("geometria da navegação", () => {
     expect(screen.queryByRole("navigation", { name: "Seções no celular" })).toBeNull();
   });
 
+  test("celular: a pílula desmarcada perde o contorno", async () => {
+    await setViewport(390, 800);
+    render(<StrictMode><Root /></StrictMode>);
+    const nav = await screen.findByRole("navigation", { name: "Seções no celular" }, { timeout: 8000 });
+    fireEvent.click(within(nav).getByRole("button", { name: "Planos" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Calendário" }));
+    const off = screen.getByRole("button", { name: "Visão Geral" });
+    await waitFor(() => expect(getComputedStyle(off).borderTopColor).toBe("rgba(0, 0, 0, 0)"));
+  });
+
   test("celular: Previstos e Parcelas abrem pelo Mais", async () => {
     await setViewport(390, 800);
     render(<StrictMode><Root /></StrictMode>);
