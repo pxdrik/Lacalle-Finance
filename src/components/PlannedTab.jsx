@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Plus, ChevronLeft, ChevronRight, Repeat, Calendar, Check, Eye, EyeOff, ArrowRightLeft, Pencil, Trash2, MoreHorizontal, Info, CalendarX, X } from "lucide-react";
-import { Card, BtnGhost, Btn, MoneyInput, LinkifiedText, EmptyState, Segmented, PageHeader, IconButton, Modal, useArmed, Totals, MenuRow } from "./ui";
+import { Card, BtnGhost, Btn, MoneyInput, LinkifiedText, EmptyState, Segmented, PageHeader, IconButton, Modal, useArmed, Totals, MenuRow, CategoryIcon, CatTile } from "./ui";
 import { TX, TX2, TX3, BD, BD2, SI, SUCCESS, SUCCESS_FILL, WARNING, R_BTN, R_CHIP, accentText } from "../lib/theme";
 import { fmt, monthKey, MONTH_ORDER, monthIndex } from "../lib/financialEngine";
 import { formatMonthKey, todayLocalISO } from "../lib/dates";
@@ -11,7 +11,7 @@ import { formatMonthKey, todayLocalISO } from "../lib/dates";
 // toque de 44px sobrepostas, e um toque em Editar podia cair em Excluir.
 export default function PlannedTab({
   plannedMonth, plannedStats, showPlannedForm, editingPlanned, plannedForm, plannedValRef,
-  frequentTx, renderFrequentPicks, applyFrequentToPlanned, fullCats, catColor,
+  frequentTx, renderFrequentPicks, applyFrequentToPlanned, fullCats, 
   plannedItemsForMonth, sortedPlannedItemsForMonth, expandedNotes, accent,
   setPlannedForm, setEditingPlanned, setShowPlannedForm, plannedFormSnapshotRef,
   onShiftMonth, onGoToday, onSave, onCancelForm, onTogglePaid, onToggleIgnored,
@@ -63,10 +63,11 @@ export default function PlannedTab({
                 <li key={item.id} style={{ padding: "10px 0", borderTop: i ? `1px solid ${BD}` : "none", opacity: isIgnored ? 0.7 : 1 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
                     <button type="button" onClick={() => onTogglePaid(item)} aria-pressed={isPaid} aria-label={isPaid ? `${item.desc}: marcar como não pago` : `${item.desc}: marcar como pago`} className="touch-44" style={{ width: 22, height: 22, borderRadius: R_CHIP, border: isPaid ? "none" : `1.5px solid ${BD2}`, background: isPaid ? SUCCESS_FILL : "transparent", color: "white", cursor: "pointer", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>{isPaid && <Check size={13} />}</button>
+                    <CatTile cat={item.cat} size={36} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14, color: isPaid ? TX2 : TX, textDecoration: isPaid || isIgnored ? "line-through" : "none", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.desc}</div>
                       <div style={{ fontSize: 12, color: TX3, marginTop: 1, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: catColor(item.cat) }} />{item.cat}</span>
+                        <span style={{ minWidth: 0, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.cat}</span>
                         {item.recurring && <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>· <Repeat size={10} aria-hidden="true" />mensal{item.until ? ` até ${item.until}` : ""}</span>}
                         {isPaid && <span style={{ color: SUCCESS }}>· pago</span>}
                         {isIgnored && <span style={{ color: WARNING }}>· ignorado neste mês</span>}
@@ -128,7 +129,7 @@ export default function PlannedTab({
               <div id="planned-cat-label" style={lbl}>Categoria</div>
               <div role="group" aria-labelledby="planned-cat-label" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {fullCats.filter(c => c !== "Investimento" && c !== "Salario / Entradas").map(c => (
-                  <button key={c} type="button" aria-pressed={plannedForm.cat === c} onClick={() => setPlannedForm(p => ({ ...p, cat: c }))} className="cat-chip"><i aria-hidden="true" style={{ background: catColor(c) }} />{c}</button>
+                  <button key={c} type="button" aria-pressed={plannedForm.cat === c} onClick={() => setPlannedForm(p => ({ ...p, cat: c }))} className="cat-chip"><CategoryIcon cat={c} />{c}</button>
                 ))}
               </div>
             </div>

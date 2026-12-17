@@ -109,8 +109,8 @@ import WishesTab from "./components/WishesTab";
 import TransactionsTab from "./components/TransactionsTab";
 import PlannedTab from "./components/PlannedTab";
 import PlanningTab from "./components/PlanningTab";
-import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, C2, onAccent } from "./lib/theme";
-import { Card, Modal, CategoryIcon, AnimatedValue, InsightCard, Btn, BtnGhost, MoneyInput, toDecimalStr, DECISION_STATUS_COLOR, ProgressBar, LaCalleReveal, Comparison, EmptyState, TabPanel, DensityToggle, Segmented, IconButton, PageHeader, SectionTitle, Field } from "./components/ui";
+import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, PALETTES, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, onAccent, iconTile } from "./lib/theme";
+import { Card, Modal, CategoryIcon, AnimatedValue, InsightCard, Btn, BtnGhost, MoneyInput, toDecimalStr, DECISION_STATUS_COLOR, ProgressBar, LaCalleReveal, Comparison, EmptyState, TabPanel, DensityToggle, Segmented, IconButton, PageHeader, SectionTitle, Field, CatTile, CatColorContext } from "./components/ui";
 import { DensityProvider } from "./lib/density";
 import { CATS, INV_TIPOS, parseNum, roundMoney, validateAmount, validateDate, validateText, validateInt, firstError, DATE_MIN, DATE_MAX, MAX_NOTES_LEN, MAX_PARCELAS } from "./lib/validation";
 import { createSubmitGuard } from "./lib/submitGuard";
@@ -1627,7 +1627,7 @@ function MainApp({user,setUser}){
         <div role="group" aria-labelledby="qa-cat-label" style={{display:"flex",flexWrap:"wrap",gap:6}}>
           {fullCats.map(c=>{const on=qaCat===c;return(
             <button key={c} type="button" aria-pressed={on} onClick={()=>setQaCat(c)} className="cat-chip">
-              <i aria-hidden="true" style={{background:catColor(c)}}/>{c}
+              <CategoryIcon cat={c}/>{c}
             </button>
           );})}
         </div>
@@ -1681,7 +1681,7 @@ function MainApp({user,setUser}){
   );
 
   return(
-    <AccentContext.Provider value={accent}>
+    <AccentContext.Provider value={accent}><CatColorContext.Provider value={catColor}>
     <DensityProvider>
     {revealActive&&<LaCalleReveal duration={1000} onDone={()=>setRevealActive(false)}/>}
     <div style={{backgroundColor:BG,backgroundImage:topGlow(accent),backgroundRepeat:"no-repeat",backgroundSize:"100% 100vh",minHeight:"100vh",color:TX,fontFamily:"'IBM Plex Sans Variable','IBM Plex Sans',system-ui,sans-serif",overflowX:"hidden"}}>
@@ -1813,7 +1813,7 @@ function MainApp({user,setUser}){
         .home-grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start;}
         .home-col{display:flex;flex-direction:column;gap:24px;min-width:0;}
         .home-list{list-style:none;margin:0;padding:0;}
-        .home-li{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid ${BD};}
+        .home-li{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid ${BD};}
         .home-li:first-child{border-top:none;}
         .home-li-name{font-size:14px;color:${TX};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
         .home-li-meta{font-size:12px;color:${TX3};margin-top:1px;}
@@ -1830,7 +1830,6 @@ function MainApp({user,setUser}){
         .amt-field input{flex:1;min-width:0;border:none !important;box-shadow:none !important;background:transparent;outline:none;font-family:${NUM_FONT};font-variant-numeric:tabular-nums;font-size:26px;font-weight:600;letter-spacing:-0.02em;height:58px;color:${TX};}
         .cat-chip{position:relative;height:32px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;border-radius:${R_CHIP}px;border:1px solid ${BD};background:transparent;color:${TX2};font-size:12.5px;cursor:pointer;}
         .cat-chip::after{content:"";position:absolute;left:0;right:0;top:50%;height:44px;transform:translateY(-50%);}
-        .cat-chip i{width:8px;height:8px;border-radius:50%;}
         .cat-chip[aria-pressed="true"]{border-color:${accent}73;background:${accentSurface(accent)};color:${accentText(accent)};font-weight:600;}
         .qa-more summary{list-style:none;cursor:pointer;font-size:13px;color:${TX2};display:flex;align-items:center;gap:6px;min-height:44px;}
         .qa-more summary::-webkit-details-marker{display:none;}
@@ -1860,6 +1859,16 @@ function MainApp({user,setUser}){
         .more-row:hover{background:${MUTED};filter:none !important;}
         .more-list .more-row{border-radius:0;padding:12px 16px;border-bottom:1px solid ${BD};min-height:56px;}
         .more-list .more-row:last-child{border-bottom:none;}
+        /* Em tela de 320px o valor desce para baixo do nome: lado a lado, o nome cortava em "Sal...". */
+        @media(max-width:360px){
+          .tx-li{display:grid !important;grid-template-columns:auto minmax(0,1fr) auto auto;row-gap:2px;}
+          .tx-li>:first-child{grid-area:1 / 1 / 3 / 2;}
+          .tx-li>:nth-child(2){grid-area:1 / 2;}
+          .tx-li>.tx-val{grid-area:2 / 2;}
+          .tx-li>:nth-child(4){grid-area:1 / 3 / 3 / 4;}
+          .tx-li>:nth-child(5){grid-area:1 / 4 / 3 / 5;}
+        }
+        .more-ico{width:36px;height:36px;border-radius:${R_BTN}px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background-image:${iconTile(accent).backgroundImage};border:${iconTile(accent).border};box-shadow:${iconTile(accent).boxShadow};color:${iconTile(accent).color};}
         .more-t{display:block;font-size:14px;font-weight:500;}
         .more-h{display:block;font-size:12px;color:${TX3};}
         @media(max-width:760px){
@@ -2146,7 +2155,7 @@ function MainApp({user,setUser}){
           <div style={{fontSize:12.5,color:TX2,marginBottom:18,lineHeight:1.5}}>As informações compatíveis serão preservadas. Complete os dados que só existem em Previstos:</div>
           <div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:14}}>
             {fullCats.filter(c=>c!=="Investimento"&&c!=="Salario / Entradas").map(c=>{const cc=catColor(c);return(
-              <button key={c} onClick={()=>setTransferWish(p=>({...p,form:{...p.form,cat:c}}))} style={{padding:"7px 12px",borderRadius:R_CHIP,border:"none",fontSize:12,cursor:"pointer",background:transferWish.form.cat===c?cc+"26":tint(0.03),color:transferWish.form.cat===c?cc:TX2,display:"flex",alignItems:"center",gap:5}}><CategoryIcon cat={c} size={13}/>{c}</button>
+              <button key={c} onClick={()=>setTransferWish(p=>({...p,form:{...p.form,cat:c}}))} style={{padding:"7px 12px",borderRadius:R_CHIP,border:"none",fontSize:12,cursor:"pointer",background:transferWish.form.cat===c?cc+"26":tint(0.03),color:transferWish.form.cat===c?cc:TX2,display:"flex",alignItems:"center",gap:5}}><CategoryIcon cat={c}/>{c}</button>
             );})}
           </div>
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(130px,1fr))",gap:10,marginBottom:16}}>
@@ -2243,7 +2252,7 @@ function MainApp({user,setUser}){
                   <div style={{fontSize:10.5,fontWeight:700,color:TX3,textTransform:"uppercase",letterSpacing:"0.05em",padding:"0 8px 6px"}}>Transações</div>
                   {searchResults.txRes.map(t=>(
                     <button key={t.id} onClick={()=>goToTx(t)} className="chip-btn" style={{width:"100%",display:"flex",alignItems:"center",gap:10,padding:"9px 8px",border:"none",background:"transparent",cursor:"pointer",borderRadius:12,textAlign:"left"}}>
-                      <CategoryIcon cat={t.cat} size={13} color={catColor(t.cat)}/>
+                      <CategoryIcon cat={t.cat} size={22}/>
                       <span style={{flex:1,fontSize:13,color:TX,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{t.desc}</span>
                       <span className="num" style={{fontSize:12,color:t.type==="Entrada"?SUCCESS:ERROR,fontWeight:600}}>{fmt(t.val)}</span>
                     </button>
@@ -2258,7 +2267,7 @@ function MainApp({user,setUser}){
                   <div style={{fontSize:10.5,fontWeight:700,color:TX3,textTransform:"uppercase",letterSpacing:"0.05em",padding:"0 8px 6px"}}>Categorias</div>
                   {searchResults.catRes.map(c=>(
                     <button key={c} onClick={()=>goToCat(c)} className="chip-btn" style={{width:"100%",display:"flex",alignItems:"center",gap:10,padding:"9px 8px",border:"none",background:"transparent",cursor:"pointer",borderRadius:12,textAlign:"left"}}>
-                      <CategoryIcon cat={c} size={13} color={catColor(c)}/>
+                      <CategoryIcon cat={c} size={22}/>
                       <span style={{flex:1,fontSize:13,color:TX}}>{c}</span>
                     </button>
                   ))}
@@ -2499,27 +2508,31 @@ function MainApp({user,setUser}){
           <div style={{display:"flex",flexDirection:"column",gap:16}}>
             <PageHeader icon={Menu} title="Mais"/>
             <button type="button" onClick={()=>setShowProfile(true)} aria-label="Abrir o perfil" style={{display:"flex",alignItems:"center",gap:14,width:"100%",textAlign:"left",background:CARD,border:`1px solid ${BD}`,borderRadius:R_CARD,padding:16,cursor:"pointer",color:TX}}>
-              <span aria-hidden="true" style={{width:52,height:52,borderRadius:"50%",background:C2,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,fontWeight:600,flexShrink:0}}>{(user.name||"?").charAt(0).toUpperCase()}</span>
+              <span aria-hidden="true" style={{width:52,height:52,borderRadius:"50%",background:MUTED,display:"flex",alignItems:"center",justifyContent:"center",fontSize:20,fontWeight:600,flexShrink:0}}>{(user.name||"?").charAt(0).toUpperCase()}</span>
               <span style={{flex:1,minWidth:0}}><span style={{display:"block",fontSize:16,fontWeight:600,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user.name}</span><span style={{display:"block",fontSize:12,color:TX3}}>{walletName}</span></span>
               <ChevronRight size={16} color={TX3} aria-hidden="true"/>
             </button>
             <div className="more-list" style={{background:CARD,border:`1px solid ${BD}`,borderRadius:R_CARD,overflow:"hidden"}}>
               {appTabs.filter(t=>!t.mobile).map(t=>{const Ic=t.icon;return(
             <button key={t.id} type="button" className="more-row" onClick={()=>goTab(t.id)} aria-current={tab===t.id?"page":undefined}>
-              <Ic size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">{t.label}</span><span className="more-h">{t.hint}</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
+              <span className="more-ico"><Ic size={18} aria-hidden="true"/></span><span style={{flex:1}}><span className="more-t">{t.label}</span><span className="more-h">{t.hint}</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
             </button>
           );})}
-          <button type="button" className="more-row" onClick={()=>{undo();}} disabled={historyLen===0} style={{opacity:historyLen?1:0.5,cursor:historyLen?"pointer":"not-allowed"}}>
-            <Undo2 size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">Desfazer</span><span className="more-h">{historyLen?`${historyLen} ${historyLen===1?"passo":"passos"} para voltar`:"Nada para desfazer"}</span></span>
-          </button>
-          <button type="button" className="more-row" onClick={()=>{retrySave();}}>
-            <RefreshCw size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">Salvar agora</span><span className="more-h">{{saved:"Tudo sincronizado",saving:"Salvando…",loading:"Carregando…",offline:"Salvo neste aparelho, falta a nuvem",error:"Erro ao salvar: tentar de novo"}[syncStatus]||""}</span></span>
+            </div>
+            <div className="more-list" style={{background:CARD,border:`1px solid ${BD}`,borderRadius:R_CARD,overflow:"hidden"}}>
+              <button type="button" className="more-row" onClick={()=>{setShowTrash(true);}}>
+            <span className="more-ico"><Trash2 size={18} aria-hidden="true"/></span><span style={{flex:1}}><span className="more-t">Lixeira</span><span className="more-h">Itens apagados nos últimos {TRASH_RETENTION_DAYS} dias</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
           </button>
           <button type="button" className="more-row" onClick={()=>{setShowProfile(true);}}>
-            <Settings size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">Perfil</span><span className="more-h">Nome, cor, densidade, backup e conta</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
+            <span className="more-ico"><Settings size={18} aria-hidden="true"/></span><span style={{flex:1}}><span className="more-t">Perfil</span><span className="more-h">Nome, cor, densidade, backup e conta</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
           </button>
-          <button type="button" className="more-row" onClick={()=>{setShowTrash(true);}}>
-            <Trash2 size={20} aria-hidden="true" color={TX2}/><span style={{flex:1}}><span className="more-t">Lixeira</span><span className="more-h">Itens apagados nos últimos {TRASH_RETENTION_DAYS} dias</span></span><ChevronRight size={16} color={TX3} aria-hidden="true"/>
+            </div>
+            <div className="more-list" style={{background:CARD,border:`1px solid ${BD}`,borderRadius:R_CARD,overflow:"hidden"}}>
+              <button type="button" className="more-row" onClick={()=>{undo();}} disabled={historyLen===0} style={{opacity:historyLen?1:0.5,cursor:historyLen?"pointer":"not-allowed"}}>
+            <span className="more-ico"><Undo2 size={18} aria-hidden="true"/></span><span style={{flex:1}}><span className="more-t">Desfazer</span><span className="more-h">{historyLen?`${historyLen} ${historyLen===1?"passo":"passos"} para voltar`:"Nada para desfazer"}</span></span>
+          </button>
+          <button type="button" className="more-row" onClick={()=>{retrySave();}}>
+            <span className="more-ico"><RefreshCw size={18} aria-hidden="true"/></span><span style={{flex:1}}><span className="more-t">Salvar agora</span><span className="more-h">{{saved:"Tudo sincronizado",saving:"Salvando…",loading:"Carregando…",offline:"Salvo neste aparelho, falta a nuvem",error:"Erro ao salvar: tentar de novo"}[syncStatus]||""}</span></span>
           </button>
             </div>
             <button type="button" onClick={()=>setUser(null)} style={{display:"flex",alignItems:"center",justifyContent:"center",gap:8,height:44,width:"100%",borderRadius:R_BTN,border:`1px solid ${accent}`,background:"transparent",color:accentText(accent),fontSize:14,fontWeight:600,cursor:"pointer"}}>
@@ -2543,9 +2556,9 @@ function MainApp({user,setUser}){
           const byMonth=new Map(summary.map(m=>[m.month,m]));
           const chartData=[5,4,3,2,1,0].map(i=>{const mk=monthAt(curIdx-i);const m=byMonth.get(mk);return{month:mk,in:m?.in||0,out:m?.out||0};});
           const recentTx=[...transactions].filter(t=>t.date<=todayISO).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id).slice(0,4);
-          const row=(key,left,meta,right,rightColor)=>(
+          const row=(key,left,meta,right,rightColor,cat)=>(
             <li key={key} className="home-li">
-              <div style={{minWidth:0}}><div className="home-li-name">{left}</div>{meta&&<div className="home-li-meta">{meta}</div>}</div>
+              <div style={{minWidth:0,flex:1,display:"flex",alignItems:"center",gap:12}}>{cat&&<CatTile cat={cat} size={36}/>}<div style={{minWidth:0}}><div className="home-li-name">{left}</div>{meta&&<div className="home-li-meta">{meta}</div>}</div></div>
               <span className="num home-li-val" style={rightColor?{color:rightColor}:undefined}>{right}</span>
             </li>
           );
@@ -2634,7 +2647,7 @@ function MainApp({user,setUser}){
                         return(
                           <div key={d.name}>
                             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,marginBottom:6}}>
-                              <span style={{fontSize:13,color:TX,display:"flex",alignItems:"center",gap:8,minWidth:0}}><i aria-hidden="true" style={{width:8,height:8,borderRadius:"50%",background:cc,flexShrink:0}}/>{d.name}</span>
+                              <span style={{fontSize:13,color:TX,display:"flex",alignItems:"center",gap:8,minWidth:0}}><CategoryIcon cat={d.name} size={22}/>{d.name}</span>
                               <span className="num" style={{fontSize:13,fontWeight:600,color:TX}}>{fmt(d.value)}</span>
                             </div>
                             <ProgressBar pct={pct} color={cc} height={5}/>
@@ -2674,7 +2687,7 @@ function MainApp({user,setUser}){
                     <SectionTitle action={<button type="button" className="home-link" onClick={()=>setTab("transactions")}>Ver todos</button>}>Últimos lançamentos</SectionTitle>
                     <Card style={{boxShadow:"none",padding:"6px 16px"}}>
                       <ul className="home-list">
-                        {recentTx.map(t=>row(t.id,t.desc,`${t.cat} · ${formatDay(t.date,todayISO)}`,money(t.val,t.type==="Entrada"),t.type==="Entrada"?SUCCESS:undefined))}
+                        {recentTx.map(t=>row(t.id,t.desc,`${t.cat} · ${formatDay(t.date,todayISO)}`,money(t.val,t.type==="Entrada"),t.type==="Entrada"?SUCCESS:undefined,t.cat))}
                       </ul>
                     </Card>
                   </section>
@@ -2832,7 +2845,7 @@ function MainApp({user,setUser}){
     </div>
     </div>
     </DensityProvider>
-    </AccentContext.Provider>
+    </CatColorContext.Provider></AccentContext.Provider>
   );
 }
 

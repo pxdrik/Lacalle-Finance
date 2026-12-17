@@ -194,7 +194,7 @@ export default function ProjectionDrawer({
               <div key={g.cat} style={{ borderBottom: `1px solid ${BD}` }}>
                 <div className="proj-cat-header" onClick={() => toggleCat(g.cat)}>
                   <div style={{ width: 28, height: 28, borderRadius: R_CHIP, background: gColor + "1f", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                    <CategoryIcon cat={g.cat} size={13} color={gColor} />
+                    <CategoryIcon cat={g.cat} size={20} />
                   </div>
                   <div style={{ flex: 1, minWidth: 0, fontSize: 13, fontWeight: 700, color: TX }}>{g.cat}</div>
                   <div style={{ fontFamily: NUM_FONT, fontSize: 13.5, fontWeight: 700, color: TX }}>{fmt(g.total)}</div>

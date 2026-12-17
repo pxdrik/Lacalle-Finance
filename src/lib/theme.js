@@ -215,3 +215,11 @@ export const topGlow = (accent, p = P) =>
   p === DARK
     ? `radial-gradient(130% 48% at 22% 7%, rgba(${rgbOf(accent)},0.22) 0%, rgba(${rgbOf(accent)},0.08) 42%, rgba(${rgbOf(accent)},0) 74%)`
     : "none";
+
+/** Quadrado de ícone "premium": gradiente na cor do item, borda fina e um fio de luz no topo. */
+export const iconTile = (color, p = P) => ({
+  backgroundImage: `linear-gradient(145deg, ${mixHex(color, p.card, p === DARK ? 0.36 : 0.22)} 0%, ${mixHex(color, p.card, p === DARK ? 0.1 : 0.06)} 100%)`,
+  border: `1px solid ${mixHex(color, p.card, p === DARK ? 0.42 : 0.3)}`,
+  boxShadow: `inset 0 1px 0 rgba(255,255,255,${p === DARK ? 0.08 : 0.7})`,
+  color: p === DARK ? mixHex("#FFFFFF", color, 0.4) : mixHex("#000000", color, 0.12),
+});

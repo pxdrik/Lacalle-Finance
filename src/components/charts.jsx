@@ -1,12 +1,11 @@
 // Gráficos em SVG feitos à mão, como no LaCalle Life (trend-chart.tsx,
 // volume-chart.tsx), no lugar do recharts.
 //
-// Por quê: o recharts pesava no pacote (o app inteiro era um arquivo de 1 MB)
-// e o gráfico usava degradê nas barras, que o brandbook reserva para
-// superfície, nunca para dado. Aqui: barras sólidas, o mês atual em destaque
-// com o valor escrito, uma linha de resumo sempre visível (tooltip não abre no
-// celular) e uma tabela escondida para leitor de tela.
-import { useLayoutEffect, useRef, useState } from "react";
+// Por quê: o recharts pesava no pacote (o app inteiro era um arquivo de 1 MB). Aqui:
+// barras com gradiente leve (pedido de 17/12/2026), o mês atual em destaque com o valor
+// escrito, uma linha de resumo sempre visível (tooltip não abre no celular) e uma tabela
+// escondida para leitor de tela.
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { BD, TX, TX2, TX3, SUCCESS, ERROR, NUM_FONT } from "../lib/theme";
 import { fmt } from "../lib/financialEngine";
 
@@ -49,6 +48,7 @@ function niceMax(v) {
  */
 export function TrendChart({ data, color, height = 150, caption = "Patrimônio por mês" }) {
   const [ref, W] = useWidth();
+  const id = useId();
   const H = height, L = 34, R = 10, B = 22, T = 20;
   const vals = data.map(d => d.value);
   const lo = Math.min(0, ...vals), hi = niceMax(Math.max(...vals.map(Math.abs), 1));
@@ -70,6 +70,8 @@ export function TrendChart({ data, color, height = 150, caption = "Patrimônio p
               </g>
             ))}
             {lo < 0 && <line x1={L} x2={W - R} y1={y(0)} y2={y(0)} stroke={TX3} strokeDasharray="3 4" />}
+            <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={color} stopOpacity="0.34" /><stop offset="1" stopColor={color} stopOpacity="0" /></linearGradient></defs>
+            {data.length > 1 && <path d={`${path}L${x(data.length - 1).toFixed(1)},${H - B}L${x(0).toFixed(1)},${H - B}Z`} fill={`url(#${id})`} />}
             <path d={path} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             {data.map((d, i) => (i === 0 || i === data.length - 1 || i % Math.ceil(data.length / 6) === 0) && (
               <text key={d.month} x={x(i)} y={H - 6} textAnchor={i === 0 ? "start" : i === data.length - 1 ? "end" : "middle"} fontSize="10.5" fill={i === data.length - 1 ? TX : TX3} fontWeight={i === data.length - 1 ? 600 : 400}>{d.month.split("/")[0]}</text>
@@ -101,6 +103,7 @@ export function TrendChart({ data, color, height = 150, caption = "Patrimônio p
  */
 export function IncomeExpenseChart({ data, height = 180 }) {
   const [ref, W] = useWidth();
+  const id = useId();
   const H = height, L = 34, B = 22, T = 18;
   const max = niceMax(Math.max(0, ...data.flatMap(d => [d.in, d.out])));
   const y = v => T + (H - T - B) * (1 - v / max);
@@ -112,6 +115,9 @@ export function IncomeExpenseChart({ data, height = 180 }) {
       <div ref={ref} style={{ width: "100%" }}>
         {W > 0 && (
           <svg width={W} height={H} aria-hidden="true" style={{ display: "block", overflow: "visible" }}>
+            <defs>
+              {[["in", SUCCESS], ["out", ERROR]].map(([k, c]) => <linearGradient key={k} id={id + k} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={c} /><stop offset="1" stopColor={c} stopOpacity="0.28" /></linearGradient>)}
+            </defs>
             {[0, max / 2, max].map(v => (
               <g key={v}>
                 <line x1={L} x2={W} y1={y(v)} y2={y(v)} stroke={BD} />
@@ -119,11 +125,11 @@ export function IncomeExpenseChart({ data, height = 180 }) {
               </g>
             ))}
             {data.map((d, i) => {
-              const cx = L + step * i + step / 2, isLast = i === data.length - 1, op = isLast ? 1 : 0.45;
+              const cx = L + step * i + step / 2, isLast = i === data.length - 1, op = isLast ? 1 : 0.6;
               return (
                 <g key={d.month}>
-                  <rect x={cx - bw - 1} y={y(d.in)} width={bw} height={Math.max(0, y(0) - y(d.in))} rx={3} fill={SUCCESS} opacity={op} />
-                  <rect x={cx + 1} y={y(d.out)} width={bw} height={Math.max(0, y(0) - y(d.out))} rx={3} fill={ERROR} opacity={op} />
+                  <rect x={cx - bw - 1} y={y(d.in)} width={bw} height={Math.max(0, y(0) - y(d.in))} rx={3} fill={`url(#${id}in)`} opacity={op} />
+                  <rect x={cx + 1} y={y(d.out)} width={bw} height={Math.max(0, y(0) - y(d.out))} rx={3} fill={`url(#${id}out)`} opacity={op} />
                   <text x={cx} y={H - 6} textAnchor="middle" fontSize="10.5" fill={isLast ? TX : TX3} fontWeight={isLast ? 600 : 400}>{d.month.split("/")[0]}</text>
                   {isLast && d.in > 0 && <text x={cx - 1 - bw / 2} y={y(d.in) - 5} textAnchor="end" fontSize="9.5" fill={SUCCESS} fontFamily={NUM_FONT}>{short(d.in)}</text>}
                   {isLast && d.out > 0 && <text x={cx + 1 + bw / 2} y={y(d.out) - 5} textAnchor="start" fontSize="9.5" fill={ERROR} fontFamily={NUM_FONT}>{short(d.out)}</text>}

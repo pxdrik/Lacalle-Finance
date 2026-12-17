@@ -5,13 +5,14 @@
 // conhece nada sobre transações, desejos, Supabase etc. Cada aba do app
 // importa daqui em vez de redefinir os mesmos componentes.
 // ============================================================================
-import { useState, useRef, useEffect, forwardRef, Component, useId } from "react";
-import { Tag, Check, ChevronDown, ChevronUp, Info, Lightbulb, Gamepad2, UtensilsCrossed, Car, Sparkles, Shirt, Laptop, HeartPulse, GraduationCap, Briefcase, Package, TrendingUp, Repeat, Undo2, Gift, ArrowRight, ArrowUp, ArrowDown, Minus, AlertTriangle } from "lucide-react";
+import { useState, useRef, useEffect, forwardRef, Component, useId, createContext, useContext } from "react";
+import { Check, ChevronDown, ChevronUp, Info, Lightbulb, TrendingUp, ArrowRight, ArrowUp, ArrowDown, Minus, AlertTriangle, Gamepad2, UtensilsCrossed, CarFront, ShoppingBag, Shirt, Laptop, HeartPulse, GraduationCap, Wallet, Package, Repeat, HandCoins, Gift, Tag } from "lucide-react";
 import { fmt } from "../lib/financialEngine";
 import { sanitizeMoneyInput } from "../lib/money";
-import { CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_CHIP, R_MODAL, SH_SM, SH_LG, cardStyle, useAccent, NUM_FONT, EASE_OUT, SUCCESS, WARNING, ERROR, DUR_DATA, MUTED, SUCCESS_SURFACE, DANGER_SURFACE, ERROR_BG, accentSurface, accentText, C2, WARNING_SURFACE, tint, LINK, accentGradient, pillGradient, tileGradient, onAccent } from "../lib/theme";
+import { CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_CHIP, R_MODAL, SH_SM, SH_LG, cardStyle, useAccent, NUM_FONT, EASE_OUT, SUCCESS, WARNING, ERROR, DUR_DATA, MUTED, SUCCESS_SURFACE, DANGER_SURFACE, ERROR_BG, accentSurface, accentText, C2, WARNING_SURFACE, tint, LINK, accentGradient, pillGradient, tileGradient, onAccent, iconTile } from "../lib/theme";
 import { DENSITIES, useDensity } from "../lib/density";
 import LogoSymbol from "./LogoSymbol";
+
 
 // ==================== Comparison ====================
 // Um número, a direção que ele moveu, e se essa direção é boa notícia.
@@ -102,7 +103,7 @@ export function Segmented({ options, value, onChange, ariaLabel, size = "md", sc
   // Pílulas (redesign de 17/12/2026): uma altura (32), raio total, selecionada com
   // contorno e o gradiente leve do acento; entrada/saída mantêm a cor de sentido.
   return (
-    <div role="group" aria-label={ariaLabel} style={{ display: "flex", gap: 8, ...(scroll ? { overflowX: "auto", scrollbarWidth: "none" } : {}), ...style }}>
+    <div role="group" aria-label={ariaLabel} style={{ display: "flex", gap: 8, ...(scroll ? { overflowX: "auto", scrollbarWidth: "none", paddingRight: 24, maskImage: "linear-gradient(90deg, #000 calc(100% - 24px), transparent)" } : {}), ...style }}>
       {options.map(o => {
         const on = o.value === value;
         const Icon = o.icon;
@@ -177,7 +178,7 @@ export function PageHeader({ icon: Icon, title, subtitle, actions }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
       <span aria-hidden="true" style={{ width: 44, height: 44, borderRadius: R_BTN, border: `1px solid ${BD}`, backgroundImage: tileGradient(), color: accentText(accent), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icon size={20} /></span>
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ flex: "1 1 150px", minWidth: 0 }}>
         <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.25, letterSpacing: "-0.02em", fontWeight: 700, color: TX }}>{title}</h1>
         {subtitle && <p style={{ margin: "4px 0 0", fontSize: 13, color: TX2 }}>{subtitle}</p>}
       </div>
@@ -429,12 +430,15 @@ export function EmptyState({icon:Icon,title,caption,action,boxed=true,padding=48
   );
 }
 
-const CAT_ICON_COMPONENTS={
-  "Lazer":Gamepad2,"Alimentação":UtensilsCrossed,"Transporte":Car,"Desejos":Sparkles,"Roupas":Shirt,
+// Um ícone de linha por categoria; a cor vem do app (CatColorContext), para o quadrado, o
+// gráfico e a barra da mesma categoria baterem. Categoria criada pela pessoa usa a etiqueta.
+const CAT_ICONS={
+  "Lazer":Gamepad2,"Alimentação":UtensilsCrossed,"Transporte":CarFront,"Desejos":ShoppingBag,"Roupas":Shirt,
   "Tecnologia":Laptop,"Saude / Cuidados Pessoais":HeartPulse,"Educação":GraduationCap,
-  "Salario / Entradas":Briefcase,"Outros":Package,"Investimento":TrendingUp,"Assinaturas":Repeat,
-  "Rembolsos":Undo2,"Presentes":Gift,
+  "Salario / Entradas":Wallet,"Outros":Package,"Investimento":TrendingUp,"Assinaturas":Repeat,
+  "Rembolsos":HandCoins,"Presentes":Gift,
 };
+export const CatColorContext=createContext(()=>TX2);
 
 const URL_SPLIT_REGEX=/((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
 const URL_TEST_REGEX=/^(?:https?:\/\/|www\.)/i;
@@ -513,9 +517,16 @@ export const Modal=({onClose,children,maxWidth=420,align="center",padding=28,scr
   );
 };
 
-export function CategoryIcon({cat,size=14,color,catIconMap}){
-  const Icon=(catIconMap&&catIconMap[cat])||CAT_ICON_COMPONENTS[cat]||Tag;
-  return <Icon size={size} color={color} strokeWidth={2.2}/>;
+export function CategoryIcon({cat,size=16,color}){
+  const catColor=useContext(CatColorContext);
+  const Icon=CAT_ICONS[cat]||Tag;
+  return <Icon size={size} color={color||catColor(cat)} strokeWidth={1.9} aria-hidden="true" style={{flexShrink:0}}/>;
+}
+
+/** O ícone num quadrado: o mesmo em toda linha que tem categoria. */
+export function CatTile({cat,size=40}){
+  const tile=iconTile(useContext(CatColorContext)(cat));
+  return <span aria-hidden="true" style={{width:size,height:size,borderRadius:R_BTN,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,...tile}}><CategoryIcon cat={cat} size={Math.round(size*0.5)} color={tile.color}/></span>;
 }
 
 // ---- Contagem animada de números ------------------------------------------
@@ -591,7 +602,7 @@ export function ProgressBar({pct,color,trackColor,height=8,radius=R_CHIP,duratio
   },[target]);
   return(
     <div style={{background:trackColor||tint(0.06),borderRadius:radius,height,overflow:"hidden",...style}}>
-      <div style={{width:`${width}%`,height:"100%",background:color,borderRadius:radius,transition:`width ${duration}ms ${EASE_OUT}`}}/>
+      <div style={{width:`${width}%`,height:"100%",backgroundColor:color,backgroundImage:"linear-gradient(90deg, rgba(0,0,0,0.3), rgba(255,255,255,0.18))",borderRadius:radius,transition:`width ${duration}ms ${EASE_OUT}`}}/>
     </div>
   );
 }
