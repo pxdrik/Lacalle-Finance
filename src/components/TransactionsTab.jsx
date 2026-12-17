@@ -1,6 +1,6 @@
 import { Upload, Download, FileText, Trash2, Search, CreditCard, Calendar, Pencil, X, Receipt, Plus } from "lucide-react";
-import { Card, BtnGhost, ConfirmIconButton, Segmented, useIncrementalReveal, PageHeader, IconButton, Totals, CategoryIcon } from "./ui";
-import { TX, TX2, TX3, BD, BD2, R_BTN, R_CARD, SI, SUCCESS, ERROR, MUTED, accentText, tileGradient } from "../lib/theme";
+import { Card, BtnGhost, ConfirmIconButton, Segmented, useIncrementalReveal, PageHeader, IconButton, Totals, CatTile } from "./ui";
+import { TX, TX2, TX3, BD, BD2, R_BTN, R_CARD, SI, SUCCESS, ERROR, MUTED, accentText } from "../lib/theme";
 import { fmt } from "../lib/financialEngine";
 import { formatDayTitle, todayLocalISO } from "../lib/dates";
 
@@ -9,7 +9,7 @@ const INV_TIPOS = ["Aporte", "Resgate", "Rendimento"];
 // Aba "Transações". O formulário de lançamento abre numa folha a partir do
 // botão "Novo lançamento" (onNewTx), logo abaixo do resumo do mês.
 export default function TransactionsTab({
-  accent, catColor,
+  accent,
   filterType, search, filterMonth, months, filterCat, fullCats, viewTotals, filtered, groupedByDate, editingTx,
   setFilterType, setSearch, setFilterMonth, setFilterCat,
   onImportCSV, onExportCSV, onStartEditTx, onRequestDelete, onNewTx, onReport,
@@ -45,15 +45,15 @@ export default function TransactionsTab({
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
         <Segmented ariaLabel="Filtrar por tipo" size="sm" value={filterType} onChange={setFilterType} style={{ width: "fit-content" }}
           options={[{ value: "", label: "Todos", tone: "accent" }, { value: "Entrada", label: "Entrada", tone: "in" }, { value: "Saída", label: "Saída", tone: "out" }]} />
-        <div style={{ position: "relative", flex: 1, minWidth: 160 }}>
+        <div style={{ position: "relative", flex: "3 1 260px" }}>
           <Search size={14} color={TX3} aria-hidden="true" style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)" }} />
           <input aria-label="Buscar lançamentos" placeholder="Buscar..." value={search} onChange={e => setSearch(e.target.value)} style={{ ...SI, paddingLeft: 34 }} />
         </div>
-        <select aria-label="Mês" value={filterMonth} onChange={e => setFilterMonth(e.target.value)} style={{ ...SI, width: "auto" }}>
+        <select aria-label="Mês" value={filterMonth} onChange={e => setFilterMonth(e.target.value)} style={{ ...SI, width: "auto", flex: "1 1 150px" }}>
           <option value="">Todos os meses</option>
           {months.map(m => <option key={m} value={m}>{m}</option>)}
         </select>
-        <select aria-label="Categoria" value={filterCat} onChange={e => setFilterCat(e.target.value)} style={{ ...SI, width: "auto" }}>
+        <select aria-label="Categoria" value={filterCat} onChange={e => setFilterCat(e.target.value)} style={{ ...SI, width: "auto", flex: "1 1 150px" }}>
           <option value="">Todas as categorias</option>
           {fullCats.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
@@ -88,19 +88,19 @@ export default function TransactionsTab({
                 const editing = editingTx === t.id;
                 const invLabel = t.invTipo && INV_TIPOS.includes(t.invTipo) ? t.invTipo : null;
                 return (
-                  <li key={t.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: i ? `1px solid ${BD}` : "none", background: editing ? MUTED : "transparent" }}>
-                    <span aria-hidden="true" className="tx-tile" style={{ width: 40, height: 40, borderRadius: R_BTN, backgroundImage: tileGradient(), color: catColor(t.cat), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><CategoryIcon cat={t.cat} size={20} color={catColor(t.cat)} /></span>
+                  <li key={t.id} className="tx-li" style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 0", borderTop: i ? `1px solid ${BD}` : "none", background: editing ? MUTED : "transparent" }}>
+                    <CatTile cat={t.cat} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ fontSize: 14, fontWeight: 600, color: TX, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.desc}</div>
                       <div style={{ fontSize: 12, color: TX3, marginTop: 1, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: catColor(t.cat) }} />{t.cat}</span>
+                        <span>{t.cat}</span>
                         {invLabel && <span>· {invLabel}</span>}
                         {t.installmentId && <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>· <CreditCard size={10} aria-hidden="true" />parcelado</span>}
                         {t.plannedId && <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>· <Calendar size={10} aria-hidden="true" />previsto</span>}
                         <span>· {t.form}</span>
                       </div>
                     </div>
-                    <div className="num" style={{ fontSize: 13.5, fontWeight: 600, color: isIn ? SUCCESS : TX, flexShrink: 0 }}>{isIn ? "+" : "−"}{fmt(t.val)}</div>
+                    <div className="num tx-val" style={{ fontSize: 13.5, fontWeight: 600, color: isIn ? SUCCESS : TX, flexShrink: 0 }}>{isIn ? "+" : "−"}{fmt(t.val)}</div>
                     <IconButton icon={Pencil} label={`Editar ${t.desc}`} onClick={() => onStartEditTx(t)} />
                     <ConfirmIconButton icon={Trash2} label={`Excluir ${t.desc}`} onConfirm={() => onRequestDelete({ type: "tx", id: t.id, label: t.desc })} />
                   </li>

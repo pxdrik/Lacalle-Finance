@@ -1,5 +1,5 @@
 import { Plus, CreditCard, X, Trash2 } from "lucide-react";
-import { Card, BtnGhost, Btn, MoneyInput, ProgressBar, EmptyState, PageHeader, IconButton, Modal, Totals } from "./ui";
+import { Card, BtnGhost, Btn, MoneyInput, ProgressBar, EmptyState, PageHeader, IconButton, Modal, Totals, CategoryIcon, CatTile } from "./ui";
 import { TX, TX2, TX3, BD, SI, SUCCESS, accentText } from "../lib/theme";
 import { fmt, monthKey } from "../lib/financialEngine";
 import { DATE_MIN, DATE_MAX } from "../lib/validation";
@@ -8,7 +8,7 @@ import { DATE_MIN, DATE_MAX } from "../lib/validation";
 // formulário de compra parcelada abre numa folha.
 export default function InstallmentsTab({
   installments, instStats, showInstForm, instDraft, monthlyPreview, fullCats,
-  txMap, todayFn, accent, catColor,
+  txMap, todayFn, accent, 
   onOpenForm, onCancelForm, onChangeDraft, onAdd, onRequestDelete,
 }) {
   const lbl = { display: "block", fontSize: 12, color: TX2, fontWeight: 500, marginBottom: 6 };
@@ -44,6 +44,7 @@ export default function InstallmentsTab({
               return (
                 <li key={inst.id} style={{ padding: "14px 0", borderTop: i ? `1px solid ${BD}` : "none" }}>
                   <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
+                    <CatTile cat={inst.cat} size={36} />
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10 }}>
                         <span style={{ fontSize: 14, fontWeight: 600, color: TX, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{inst.desc}</span>
@@ -52,7 +53,7 @@ export default function InstallmentsTab({
                           : <span className="num" style={{ fontSize: 13.5, fontWeight: 600, color: TX, flexShrink: 0 }}>{fmt(remainingVal)}</span>}
                       </div>
                       <div style={{ fontSize: 12, color: TX3, marginTop: 2, display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center" }}>
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i aria-hidden="true" style={{ width: 7, height: 7, borderRadius: "50%", background: catColor(inst.cat) }} />{inst.cat}</span>
+                        <span>{inst.cat}</span>
                         <span className="num">· {fmt(monthly)}/mês</span>
                         <span>· até {endDate}</span>
                       </div>
@@ -95,7 +96,7 @@ export default function InstallmentsTab({
               <div id="inst-cat-label" style={lbl}>Categoria</div>
               <div role="group" aria-labelledby="inst-cat-label" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {fullCats.filter(c => c !== "Investimento" && c !== "Salario / Entradas").map(c => (
-                  <button key={c} type="button" aria-pressed={instDraft.cat === c} onClick={() => onChangeDraft(d => ({ ...d, cat: c }))} className="cat-chip"><i aria-hidden="true" style={{ background: catColor(c) }} />{c}</button>
+                  <button key={c} type="button" aria-pressed={instDraft.cat === c} onClick={() => onChangeDraft(d => ({ ...d, cat: c }))} className="cat-chip"><CategoryIcon cat={c} />{c}</button>
                 ))}
               </div>
             </div>

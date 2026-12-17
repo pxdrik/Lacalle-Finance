@@ -6,12 +6,28 @@
 // importa daqui em vez de redefinir os mesmos componentes.
 // ============================================================================
 import { useState, useRef, useEffect, forwardRef, Component, useId } from "react";
-import { Tag, Check, ChevronDown, ChevronUp, Info, Lightbulb, Gamepad2, UtensilsCrossed, Car, Sparkles, Shirt, Laptop, HeartPulse, GraduationCap, Briefcase, Package, TrendingUp, Repeat, Undo2, Gift, ArrowRight, ArrowUp, ArrowDown, Minus, AlertTriangle } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Info, Lightbulb, TrendingUp, ArrowRight, ArrowUp, ArrowDown, Minus, AlertTriangle } from "lucide-react";
 import { fmt } from "../lib/financialEngine";
 import { sanitizeMoneyInput } from "../lib/money";
 import { CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_CHIP, R_MODAL, SH_SM, SH_LG, cardStyle, useAccent, NUM_FONT, EASE_OUT, SUCCESS, WARNING, ERROR, DUR_DATA, MUTED, SUCCESS_SURFACE, DANGER_SURFACE, ERROR_BG, accentSurface, accentText, C2, WARNING_SURFACE, tint, LINK, accentGradient, pillGradient, tileGradient, onAccent } from "../lib/theme";
 import { DENSITIES, useDensity } from "../lib/density";
 import LogoSymbol from "./LogoSymbol";
+
+import lazerImg from "../assets/categorias/lazer.png";
+import alimentacaoImg from "../assets/categorias/alimentacao.png";
+import transporteImg from "../assets/categorias/transporte.png";
+import desejosImg from "../assets/categorias/desejos.png";
+import roupasImg from "../assets/categorias/roupas.png";
+import tecnologiaImg from "../assets/categorias/tecnologia.png";
+import saudeImg from "../assets/categorias/saude.png";
+import educacaoImg from "../assets/categorias/educacao.png";
+import salarioImg from "../assets/categorias/salario.png";
+import outrosImg from "../assets/categorias/outros.png";
+import investimentoImg from "../assets/categorias/investimento.png";
+import assinaturasImg from "../assets/categorias/assinaturas.png";
+import reembolsosImg from "../assets/categorias/reembolsos.png";
+import presentesImg from "../assets/categorias/presentes.png";
+import propriaImg from "../assets/categorias/propria.png";
 
 // ==================== Comparison ====================
 // Um número, a direção que ele moveu, e se essa direção é boa notícia.
@@ -102,7 +118,7 @@ export function Segmented({ options, value, onChange, ariaLabel, size = "md", sc
   // Pílulas (redesign de 17/12/2026): uma altura (32), raio total, selecionada com
   // contorno e o gradiente leve do acento; entrada/saída mantêm a cor de sentido.
   return (
-    <div role="group" aria-label={ariaLabel} style={{ display: "flex", gap: 8, ...(scroll ? { overflowX: "auto", scrollbarWidth: "none" } : {}), ...style }}>
+    <div role="group" aria-label={ariaLabel} style={{ display: "flex", gap: 8, ...(scroll ? { overflowX: "auto", scrollbarWidth: "none", paddingRight: 24, maskImage: "linear-gradient(90deg, #000 calc(100% - 24px), transparent)" } : {}), ...style }}>
       {options.map(o => {
         const on = o.value === value;
         const Icon = o.icon;
@@ -177,7 +193,7 @@ export function PageHeader({ icon: Icon, title, subtitle, actions }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
       <span aria-hidden="true" style={{ width: 44, height: 44, borderRadius: R_BTN, border: `1px solid ${BD}`, backgroundImage: tileGradient(), color: accentText(accent), display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}><Icon size={20} /></span>
-      <div style={{ flex: 1, minWidth: 0 }}>
+      <div style={{ flex: "1 1 150px", minWidth: 0 }}>
         <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.25, letterSpacing: "-0.02em", fontWeight: 700, color: TX }}>{title}</h1>
         {subtitle && <p style={{ margin: "4px 0 0", fontSize: 13, color: TX2 }}>{subtitle}</p>}
       </div>
@@ -429,11 +445,23 @@ export function EmptyState({icon:Icon,title,caption,action,boxed=true,padding=48
   );
 }
 
-const CAT_ICON_COMPONENTS={
-  "Lazer":Gamepad2,"Alimentação":UtensilsCrossed,"Transporte":Car,"Desejos":Sparkles,"Roupas":Shirt,
-  "Tecnologia":Laptop,"Saude / Cuidados Pessoais":HeartPulse,"Educação":GraduationCap,
-  "Salario / Entradas":Briefcase,"Outros":Package,"Investimento":TrendingUp,"Assinaturas":Repeat,
-  "Rembolsos":Undo2,"Presentes":Gift,
+// Figuras 3D do Fluent Emoji (Microsoft, MIT: assets/categorias/LICENSE). Categoria criada
+// pela pessoa usa a etiqueta.
+const CAT_PICTURES={
+  "Lazer":lazerImg,
+  "Alimentação":alimentacaoImg,
+  "Transporte":transporteImg,
+  "Desejos":desejosImg,
+  "Roupas":roupasImg,
+  "Tecnologia":tecnologiaImg,
+  "Saude / Cuidados Pessoais":saudeImg,
+  "Educação":educacaoImg,
+  "Salario / Entradas":salarioImg,
+  "Outros":outrosImg,
+  "Investimento":investimentoImg,
+  "Assinaturas":assinaturasImg,
+  "Rembolsos":reembolsosImg,
+  "Presentes":presentesImg,
 };
 
 const URL_SPLIT_REGEX=/((?:https?:\/\/|www\.)[^\s<>"']+)/gi;
@@ -513,9 +541,13 @@ export const Modal=({onClose,children,maxWidth=420,align="center",padding=28,scr
   );
 };
 
-export function CategoryIcon({cat,size=14,color,catIconMap}){
-  const Icon=(catIconMap&&catIconMap[cat])||CAT_ICON_COMPONENTS[cat]||Tag;
-  return <Icon size={size} color={color} strokeWidth={2.2}/>;
+export function CategoryIcon({cat,size=18}){
+  return <img src={CAT_PICTURES[cat]||propriaImg} alt="" aria-hidden="true" width={size} height={size} draggable={false} style={{display:"block",flexShrink:0}}/>;
+}
+
+/** A figura num quadrado: o mesmo em toda linha que tem categoria. */
+export function CatTile({cat,size=40}){
+  return <span aria-hidden="true" style={{width:size,height:size,borderRadius:R_BTN,backgroundImage:tileGradient(),display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}}><CategoryIcon cat={cat} size={Math.round(size*0.7)}/></span>;
 }
 
 // ---- Contagem animada de números ------------------------------------------

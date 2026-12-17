@@ -64,7 +64,7 @@ export default function PlanningTab({
               { l: "Próxima parcela", ev: nextEvents.proximaParcela, c: WARNING },
               { l: "Maior pagamento futuro", ev: nextEvents.maiorPagamento, c: ERROR },
               { l: "Maior entrada prevista", ev: nextEvents.maiorEntrada, c: SUCCESS },
-            ].map((item, i, arr) => (
+            ].filter(item => item.ev).map((item, i, arr) => (
               <div key={item.l} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: i < arr.length - 1 ? `1px solid ${BD}` : "none" }}>
                 <span style={{ fontSize: 12.5, color: TX2, fontWeight: 600 }}>{item.l}</span>
                 {item.ev ? (
@@ -73,9 +73,10 @@ export default function PlanningTab({
                     <span className="num" style={{ fontSize: 13, color: item.c, fontWeight: 700 }}>{fmt(item.ev.val)}</span>
                     <div style={{ fontSize: 11, color: TX3 }}>{formatDay(item.ev.date, todayISO)}</div>
                   </span>
-                ) : <span style={{ fontSize: 12, color: TX3 }}>Nada agendado</span>}
+                ) : null}
               </div>
             ))}
+            {!Object.values(nextEvents).some(Boolean) && <div style={{ fontSize: 13, color: TX3, padding: "6px 0" }}>Nada agendado por enquanto.</div>}
           </Card>
 
           {/* ---- Fluxo de Caixa Futuro: lista, não grid de 5 stat-cards ---- */}
