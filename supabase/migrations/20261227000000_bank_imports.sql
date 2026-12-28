@@ -12,7 +12,7 @@ create table if not exists public.bank_imports (
   bank_key text not null,           -- identificador da transação no banco
   pluggy_id text not null,
   decision text not null check (decision in ('imported', 'linked', 'ignored', 'held')),
-  app_tx_id bigint,
+  app_tx_id text,                   -- id antigo do app pode não ser número
   date date not null,
   val numeric(12, 2) not null,
   type text not null check (type in ('Entrada', 'Saída')),
@@ -43,7 +43,7 @@ begin
     and bank_key in (select e->>'bank_key' from jsonb_array_elements(p_rows) e);
   insert into public.bank_imports (user_id, account, bank_key, pluggy_id, decision, app_tx_id, date, val, type)
   select p_user, p_account, r.bank_key, r.pluggy_id, r.decision, r.app_tx_id, r.date, r.val, r.type
-  from jsonb_to_recordset(p_rows) as r(bank_key text, pluggy_id text, decision text, app_tx_id bigint, date date, val numeric, type text);
+  from jsonb_to_recordset(p_rows) as r(bank_key text, pluggy_id text, decision text, app_tx_id text, date date, val numeric, type text);
   return true;
 end $$;
 

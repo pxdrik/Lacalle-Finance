@@ -50,14 +50,16 @@ export default function BankImport({ invoke, categories, accounts, onBefore, onD
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
   // A mesma conta de saldo do app, só sobre o que vai entrar (a conta é aditiva).
   const delta = FinancialEngine.CashFlowAnalyzer.totals(toImport.filter(i => i.date <= today).map(i => ({ type: i.type, val: i.val, cat: choices[i.key].cat, invTipo: choices[i.key].invTipo }))).balance;
+  // Quase tudo começa em "Decidir depois"; esta linha mostra o tamanho da carga inteira.
+  const estimate = FinancialEngine.CashFlowAnalyzer.totals(items.filter(i => i.group !== "duplicata" && i.date <= today).map(i => ({ type: i.type, val: i.val, cat: choices[i.key].cat, invTipo: choices[i.key].invTipo }))).balance;
   const set = (key, patch) => setChoices(c => ({ ...c, [key]: { ...c[key], ...patch } }));
 
   const confirm = async () => {
     setBusy(true); setError(""); setResult("");
     try {
       await onBefore?.();
-      // Item sem dúvida deixado para depois: registra, senão o agendamento o gravaria.
-      const held = items.filter(i => i.ready && choices[i.key].action === "later").map(i => [i.key, { action: "hold" }]);
+      // Tudo o que fica sem resolver é registrado, senão o agendamento poderia gravar depois.
+      const held = items.filter(i => !sends(choices[i.key])).map(i => [i.key, { action: "hold" }]);
       const decisions = Object.fromEntries([...held, ...chosen.map(i => [i.key, { ...choices[i.key], seen: { date: i.date, val: i.val, type: i.type, candidates: i.candidates.map(c => c.id) } }])]);
       const out = await callBankImport(invoke, { action: "confirm", decisions });
       await onDone?.();
@@ -70,7 +72,9 @@ export default function BankImport({ invoke, categories, accounts, onBefore, onD
     const d = choices[i.key];
     const label = `${i.desc}, ${formatBR(i.date)}, ${fmt(i.val)}`;
     // Mesmo texto do banco ainda sem categoria: oferece repetir a escolha.
-    const twins = d.cat ? items.filter(o => o.key !== i.key && o.bankDesc === i.bankDesc && o.type === i.type && !choices[o.key].cat) : [];
+    // Possível duplicata nunca é resolvida em lote.
+    const twins = d.action === "import" && d.cat && i.group !== "duplicata"
+      ? items.filter(o => o.key !== i.key && o.group === i.group && o.bankDesc === i.bankDesc && o.type === i.type && !choices[o.key].cat) : [];
     return (
       <li key={i.key} style={{ border: `1px solid ${BD}`, borderRadius: R_CARD, padding: 12, display: "flex", flexDirection: "column", gap: 8 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
@@ -109,7 +113,7 @@ export default function BankImport({ invoke, categories, accounts, onBefore, onD
               {FORMS.map(f => <option key={f} value={f}>{FORM_LABEL[f]}</option>)}
             </select>
             {i.group === "estorno" && i.reversalOf.length > 0 && (
-              <select aria-label={`Compra devolvida: ${label}`} style={select} value={d.reversalOf} onChange={e => set(i.key, { reversalOf: e.target.value ? Number(e.target.value) : "" })}>
+              <select aria-label={`Compra devolvida: ${label}`} style={select} value={d.reversalOf} onChange={e => set(i.key, { reversalOf: e.target.value })}>
                 <option value="">Sem vínculo</option>
                 {i.reversalOf.map(c => <option key={c.id} value={c.id}>{`Devolve: ${c.desc} · ${formatBR(c.date)}`}</option>)}
               </select>
@@ -117,7 +121,7 @@ export default function BankImport({ invoke, categories, accounts, onBefore, onD
           </>}
         </div>
         {d.action === "import" && !complete(d) && <div style={note}>Falta escolher {!d.cat ? "a categoria" : !d.form ? "a forma de pagamento" : "o tipo"}; assim ele não entra.</div>}
-        {twins.length > 0 && <button type="button" onClick={() => setChoices(c => ({ ...c, ...Object.fromEntries(twins.map(o => [o.key, { ...c[o.key], action: c[i.key].action, cat: c[i.key].cat, form: c[o.key].form ?? c[i.key].form }])) }))} style={{ ...select, cursor: "pointer", alignSelf: "flex-start" }}>Repetir nos {twins.length} iguais</button>}
+        {twins.length > 0 && <button type="button" onClick={() => setChoices(c => ({ ...c, ...Object.fromEntries(twins.map(o => [o.key, { ...c[o.key], action: c[i.key].action, cat: c[i.key].cat, form: c[o.key].form ?? c[i.key].form }])) }))} style={{ ...select, cursor: "pointer", alignSelf: "flex-start" }}>{twins.length === 1 ? "Repetir no outro igual" : `Repetir nos ${twins.length} iguais`}</button>}
       </li>
     );
   };
@@ -136,7 +140,7 @@ export default function BankImport({ invoke, categories, accounts, onBefore, onD
       </div>
       {data?.available === false && <p style={note}>A importação ainda não foi configurada.</p>}
       {data?.preview && <>
-        <p style={note}>Conta final {data.account}, para a {account ?? "conta principal"} do app. {data.preview.pending} pendentes (ficam de fora), {data.preview.already} já resolvidos{data.preview.skipped ? `, ${data.preview.skipped} ilegíveis` : ""}.</p>
+        <p style={note}>Conta final {data.account}, para a {account ?? "conta principal"} do app. Pendentes (ficam de fora): {data.preview.pending}. Já resolvidos: {data.preview.already}{data.preview.skipped ? `, ${data.preview.skipped} ilegíveis` : ""}.</p>
         {GROUPS.map(([group, title]) => {
           const list = items.filter(i => i.group === group);
           return list.length > 0 && (
@@ -149,8 +153,9 @@ export default function BankImport({ invoke, categories, accounts, onBefore, onD
         {!items.length && <p style={note}>Nada novo no extrato.</p>}
         <div style={{ position: "sticky", bottom: 0, background: CARD, borderTop: `1px solid ${BD}`, padding: "10px 0" }}>
           <p style={{ ...note, color: TX, margin: "0 0 8px" }}>Saldo no app: <span className="num">{fmt(data.balance.before)}</span> → <strong className="num">{fmt(roundMoney(data.balance.before + delta))}</strong> ({toImport.length} a importar)</p>
+          <p style={{ ...note, margin: "0 0 8px" }}>Estimativa importando tudo que não é possível duplicata: <span className="num">{fmt(roundMoney(data.balance.before + estimate))}</span></p>
           {!data.enabled && <p style={{ ...note, margin: "0 0 8px" }}>Gravação desativada: por enquanto é só a prévia.</p>}
-          <Btn onClick={confirm} disabled={busy || !data.enabled || !items.some(i => sends(choices[i.key]) || (i.ready && choices[i.key].action === "later"))} style={{ width: "100%" }}>Importar {toImport.length} lançamentos</Btn>
+          <Btn onClick={confirm} disabled={busy || !data.enabled || !items.length} style={{ width: "100%" }}>Importar {toImport.length} lançamentos</Btn>
         </div>
       </>}
       <BtnGhost onClick={onClose} style={{ width: "100%", marginTop: 10 }}>Fechar</BtnGhost>

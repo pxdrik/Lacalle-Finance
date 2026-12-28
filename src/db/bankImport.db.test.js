@@ -10,7 +10,7 @@ test("documento e registro gravam juntos; versão velha e chave repetida não gr
   await t.db.query("insert into public.user_data (user_id, data) values ($1, $2)", [user, { tx: [] }]);
   const read = async () => (await t.db.query("select data, updated_at::text as v from public.user_data where user_id = $1", [user])).rows[0];
   const count = async () => Number((await t.db.query("select count(*) as n from public.bank_imports")).rows[0].n);
-  const row = key => ({ bank_key: key, pluggy_id: key, decision: "imported", app_tx_id: 1791586041879001, date: "2026-11-03", val: 18.5, type: "Saída" });
+  const row = key => ({ bank_key: key, pluggy_id: key, decision: "imported", app_tx_id: "antigo-2", date: "2026-11-03", val: 18.5, type: "Saída" });
   const apply = async (version, doc, rows) => (await t.db.query("select public.apply_bank_import($1, 'principal', $2, $3, $4::jsonb) as ok", [user, version, doc, JSON.stringify(rows)])).rows[0].ok;
 
   const first = await read();

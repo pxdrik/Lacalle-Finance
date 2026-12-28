@@ -8,7 +8,7 @@
 // - o que não está claro vai para revisão;
 // - lançamento existente nunca é alterado nem apagado.
 import { normalizeDoc } from "./sync.js";
-import { createTransaction, summary, todaySP } from "./financeApi.js";
+import { createTransaction, summary, todaySP, fold } from "./financeApi.js";
 import { TRANSFER_CAT, roundMoney } from "./validation.js";
 
 export const IMPORT_FROM = "2026-11-01";
@@ -18,7 +18,6 @@ const DUPLICATE_DAYS = 3; // lançamento à mão costuma sair no dia da compra, 
 const REVERSAL_DAYS = 60;
 const DAY = 86_400_000;
 const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / DAY);
-const lower = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 const digits = s => String(s ?? "").replace(/\D/g, "");
 
 /**
@@ -80,7 +79,7 @@ function formOf(t, desc) {
 
 // Categoria que a pessoa já deu a este mesmo texto do banco.
 function history(docTx, desc, type) {
-  const same = docTx.filter(t => t.type === type && lower(t.bankDesc || t.desc) === lower(desc));
+  const same = docTx.filter(t => t.type === type && fold(t.bankDesc || t.desc) === fold(desc));
   const cats = new Set(same.map(t => t.cat));
   if (cats.size !== 1) return null;
   // Duas importações confirmadas iguais valem como regra; o resto é só sugestão.
@@ -126,7 +125,7 @@ export function classify({ doc: raw, ledger = [], transactions, account, appAcco
     const type = t.type === "DEBIT" ? "Saída" : "Entrada";
     const bankDesc = String(t.descriptionRaw || t.description || "").trim() || "Lançamento do banco";
     const desc = bankDesc.slice(0, 120);
-    const text = lower(bankDesc);
+    const text = fold(bankDesc);
     const reasons = [];
     const review = why => reasons.push(why);
     let group = "novo", cat = null, invTipo = null, form = formOf(t, bankDesc), reversalOf = [];
@@ -180,7 +179,7 @@ export function classify({ doc: raw, ledger = [], transactions, account, appAcco
 
     const ready = !reasons.some(r => !r.startsWith("Rendimento não entra"));
     out.items.push({
-      key, pluggyId: t.id, date, type, val, desc, bankDesc, group, ready, reasons,
+      key, pluggyId: t.id, date, type, val, desc, bankDesc, group, ready, reasons, held: held.has(key),
       suggestion: { cat, invTipo, form },
       candidates,
       reversalOf: reversalOf.map(m => ({ id: m.id, date: m.date, desc: m.desc, val: m.val })),
@@ -232,7 +231,8 @@ export function buildImport({ doc: raw, preview, decisions = {}, appAccount = "p
     } catch (e) { refuse(e.message); continue; }
     // ids próprios: vários no mesmo milissegundo não podem sortear o mesmo.
     const tx = { ...made.doc.tx.at(-1), id: now * 1000 + added.length, source: "itau", bankKey: item.key, bankDesc: item.bankDesc };
-    if (d.reversalOf && item.reversalOf.some(c => String(c.id) === String(d.reversalOf))) tx.reversalOf = d.reversalOf;
+    const returned = item.reversalOf.find(c => String(c.id) === String(d.reversalOf));
+    if (returned) tx.reversalOf = returned.id;
     doc = { ...made.doc, tx: [...made.doc.tx.slice(0, -1), tx] };
     added.push(tx);
     rows.push({ ...row, decision: "imported", app_tx_id: tx.id });
@@ -258,7 +258,15 @@ export class BankImportError extends Error {
  */
 export async function runBankImport({ action, decisions, config, pluggy, store, now = Date.now() }) {
   const { itemId, accountId, appAccount = "principal", enabled = false } = config;
-  const item = await pluggy.item(itemId);
+  let item;
+  try { item = await pluggy.item(itemId); }
+  catch (e) {
+    if (action !== "status") throw e;
+    // Se o status caísse em erro, o botão e o aviso sumiriam justo quando é preciso renovar.
+    const renew = [401, 404].includes(e.status);
+    const message = e.status === 404 ? "A Pluggy não achou a conexão. Confira o PLUGGY_ITEM_ID." : e.status ? e.message : "A Pluggy não respondeu. Tente mais tarde.";
+    return { available: true, enabled, connection: { ok: false, renew, message } };
+  }
   const connection = connectionState(item, now);
   const head = { available: true, enabled, connection };
   if (action === "status") return { ...head, approved: (await store.ledger()).length > 0 };
@@ -282,7 +290,11 @@ export async function runBankImport({ action, decisions, config, pluggy, store, 
       const balance = balanceImpact({ doc, preview, decisions: autoDecisions(preview), appAccount, today: todaySP(new Date(now)) });
       return { ...base, preview, balance };
     }
-    const chosen = action === "sync" ? autoDecisions(preview) : decisions ?? {};
+    // O agendamento também segura a possível duplicata: se o lançamento à mão mudar,
+    // ela deixaria de parecer duplicata e entraria sem ninguém ter resolvido.
+    const chosen = action === "sync"
+      ? { ...Object.fromEntries(preview.items.filter(i => i.group === "duplicata" && !i.held).map(i => [i.key, { action: "hold" }])), ...autoDecisions(preview) }
+      : decisions ?? {};
     const result = buildImport({ doc, preview, decisions: chosen, appAccount, now });
     const summaryOut = { ...base, imported: result.added.length, linked: result.rows.filter(r => r.decision === "linked").length, ignored: result.rows.filter(r => r.decision === "ignored").length, refused: result.refused, waiting: preview.items.length - result.rows.filter(r => r.decision !== "held").length };
     if (!result.rows.length || await store.apply(version, result.doc, result.rows)) return summaryOut;

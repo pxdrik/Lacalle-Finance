@@ -202,6 +202,40 @@ test("o que ficou para depois o agendamento não grava, e dá para importar depo
   assert.ok(imported(store).some(t => t.bankKey === "itau-t4"));
 });
 
+test("segredo vencido ou Pluggy fora: o status continua respondendo, para a tela avisar", async () => {
+  for (const [error, renew] of [[new PluggyError(401, "CLIENT_SECRET_EXPIRED"), true], [new PluggyError(404), true], [new PluggyError(429), false], [new Error("timeout"), false]]) {
+    const r = await run(fakeStore(), { action: "status", pluggy: { item: async () => { throw error; } } });
+    assert.deepEqual([r.available, r.connection.ok, r.connection.renew], [true, false, renew]);
+    assert.ok(r.connection.message);
+  }
+});
+
+test("duplicata que o agendamento viu não entra sozinha quando o lançamento à mão muda", async () => {
+  const store = fakeStore();
+  const { preview } = await run(store);
+  await confirm(store, [decide(preview, "t4")]);
+  // Transferência própria com um lançamento à mão igual: sem a duplicata, seria "sem dúvida".
+  const manual = createTransaction(store.doc, { type: "Saída", val: 77, desc: "Anotei", cat: "Outros", date: "2026-11-26" });
+  store.doc = manual.doc; store.version++;
+  const pluggy = fakePluggy([...batch(), bankTx("d1", "2026-11-26", -77, "PIX TRANSF TITULAR", { paymentData: { receiver: { documentNumber: { value: account.taxNumber } } } })]);
+  await run(store, { action: "sync", pluggy });
+  store.doc = updateTransaction(store.doc, manual.tx.id, { val: 78 }).doc; store.version++;
+  await run(store, { action: "sync", pluggy });
+  assert.ok(!imported(store).some(t => t.bankKey === "itau-d1"));
+});
+
+test("lançamento antigo com id em texto pode ser ligado", async () => {
+  const store = fakeStore();
+  store.doc.tx[1].id = "antigo-2";
+  const { preview } = await run(store);
+  assert.equal((await confirm(store, [decide(preview, "t3", { action: "link", linkTo: "antigo-2" })])).linked, 1);
+});
+
+test("acento não esconde o aviso de fatura", () => {
+  const [bill] = classify({ doc: {}, transactions: [bankTx("f", "2026-11-20", -950, "PAGAMENTO DE CARTÃO")], account }).items;
+  assert.equal(bill.group, "duplicata");
+});
+
 test("o que o agendamento grava sozinho é só o sem dúvida", () => {
   const preview = classify({ doc: appDoc(), transactions: batch(), account });
   const { added } = buildImport({ doc: appDoc(), preview, decisions: autoDecisions(preview) });

@@ -32,7 +32,7 @@ export function buildReportPdf({ jsPDF, autoTable }, report, { owner, todayISO }
   doc.setDrawColor(INK).setLineWidth(0.6).line(M, M + 16, W - M, M + 16);
 
   // totais
-  const boxes = [["Entradas", r.totals.totalIn], ["Saídas", r.totals.totalOut], ["Saldo do mês", r.totals.balance], ["Patrimônio no fim do mês", r.patrimony]];
+  const boxes = [["Entradas", r.totals.totalIn], ["Saídas", r.totals.totalOut], ["Saldo do mês", r.totals.totalIn - r.totals.totalOut], ["Patrimônio no fim do mês", r.patrimony]];
   const gap = 3, bw = (W - 2 * M - gap * 3) / 4, by = M + 21;
   boxes.forEach(([label, value], i) => {
     const x = M + i * (bw + gap);

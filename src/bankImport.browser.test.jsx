@@ -10,13 +10,12 @@ import { CATS } from "./lib/validation.js";
 import { BG, TX } from "./lib/theme.js";
 import { setViewport, overflowX } from "./test/geometry.js";
 import { axeViolations } from "./test/axe.js";
-import { fakeStore, fakePluggy } from "./test/bankFixtures.js";
+import { fakeStore, fakePluggy, batch, bankTx } from "./test/bankFixtures.js";
 
 afterEach(cleanup);
 
-async function open(enabled) {
-  const store = fakeStore();
-  const invoke = async (_name, { body }) => ({ data: await runBankImport({ ...body, config: { itemId: "i", enabled }, pluggy: fakePluggy(), store, now: Date.parse("2026-12-27T12:00:00Z") }), error: null });
+async function open(enabled, store = fakeStore(), transactions = batch()) {
+  const invoke = async (_name, { body }) => ({ data: await runBankImport({ ...body, config: { itemId: "i", enabled }, pluggy: fakePluggy(transactions), store, now: Date.parse("2026-12-27T12:00:00Z") }), error: null });
   document.body.style.background = BG;
   document.body.style.color = TX;
   document.body.style.fontFamily = "'IBM Plex Sans Variable', sans-serif";
@@ -46,4 +45,20 @@ test("ligada: grava só o escolhido e o que tem dúvida continua na lista", asyn
   await waitFor(() => expect(screen.getByText(/2 importados/)).toBeTruthy());
   expect(store.doc.tx.filter(t => t.source === "itau").map(t => t.val)).toEqual([200, 500]);
   expect(screen.getByText("Novos lançamentos (2)")).toBeTruthy();
+  // O que ficou sem resolver fica registrado, para o agendamento não gravar.
+  expect(store.rows.filter(r => r.decision === "held").length).toBe(6);
+});
+
+test("repetir a categoria não alcança possível duplicata", async () => {
+  await setViewport(1280, 900);
+  const store = fakeStore();
+  store.doc.tx.push({ id: 3, date: "2026-11-28", type: "Saída", cat: "Alimentação", desc: "Pão", val: 18.5, form: "pix" });
+  await open(false, store, [...batch(), bankTx("t10", "2026-11-28", -18.5, "PIX QRS PADARIA EXEMPLO")]);
+  const actions = screen.getAllByLabelText(/^O que fazer: PIX QRS PADARIA/);
+  expect(actions.length).toBe(3);
+  fireEvent.change(actions[0], { target: { value: "import" } });
+  fireEvent.change(screen.getAllByLabelText(/^Categoria: PIX QRS PADARIA/)[0], { target: { value: "Alimentação" } });
+  fireEvent.click(screen.getByRole("button", { name: "Repetir no outro igual" }));
+  expect(screen.getAllByLabelText(/^Categoria: PIX QRS PADARIA/).length).toBe(2);
+  expect(screen.getAllByLabelText(/^O que fazer: PIX QRS PADARIA/).map(s => s.value)).toEqual(["import", "import", "later"]);
 });
