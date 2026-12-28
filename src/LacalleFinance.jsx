@@ -100,7 +100,7 @@ import { useState, useMemo, useEffect, useRef } from "react";
 import { supabase, openedFromRecoveryLink } from "./lib/supabaseClient";
 import { storage } from "./lib/storage";
 import AuthScreen, { NewPasswordScreen } from "./components/AuthScreen";
-import { FinancialEngine, InsightEngine, fmt, monthKey, addMonthsStr, daysInMonth, MONTH_ORDER, MONTHS_ARR, PlannedStatus, monthIndex, monthAt } from "./lib/financialEngine";
+import { FinancialEngine, InsightEngine, fmt, monthKey, addMonthsStr, daysInMonth, MONTH_ORDER, MONTHS_ARR, PlannedStatus, monthIndex, monthAt, isInternal } from "./lib/financialEngine";
 import ProjectionDrawer from "./components/ProjectionDrawer";
 import { Signature, FinanceMark } from "./components/Brand";
 import { IncomeExpenseChart, TrendChart } from "./components/charts";
@@ -112,13 +112,14 @@ import PlanningTab from "./components/PlanningTab";
 import { BG, CARD, BD, BD2, TX, TX2, TX3, BRAND, HOVER, R_CARD, R_BTN, R_INPUT, R_CHIP, SH_LG, SI, AccentContext, NUM_FONT, EASE_OUT, ERROR_BG, DUR_PAGE, DUR_SIGNATURE, DUR_STANDARD, EASE_BOUNCE, PRESS_SCALE, ACCENT, MUTED, WARNING, accentSurface, accentText, SUCCESS_SURFACE, DANGER_SURFACE, WARNING_SURFACE, SUCCESS, ERROR, P, VIOLET, tint, BLUE, accentGradient, pillGradient, topGlow, HDR, onAccent, iconTile } from "./lib/theme";
 import { Card, Modal, CategoryIcon, AnimatedValue, InsightCard, Btn, BtnGhost, MoneyInput, toDecimalStr, DECISION_STATUS_COLOR, ProgressBar, LaCalleReveal, Comparison, EmptyState, TabPanel, DensityToggle, Segmented, IconButton, PageHeader, SectionTitle, Field, CatTile, CatColorContext } from "./components/ui";
 import { DensityProvider } from "./lib/density";
-import { CATS, INV_TIPOS, parseNum, roundMoney, validateAmount, validateDate, validateText, validateInt, firstError, DATE_MIN, DATE_MAX, MAX_NOTES_LEN, MAX_PARCELAS } from "./lib/validation";
+import { CATS, INV_TIPOS, parseNum, roundMoney, validateAmount, validateDate, validateText, validateInt, firstError, DATE_MIN, DATE_MAX, MAX_NOTES_LEN, MAX_PARCELAS, TRANSFER_CAT } from "./lib/validation";
 import { createSubmitGuard } from "./lib/submitGuard";
 import { shouldFlushOnHide, shouldWarnBeforeUnload } from "./lib/autosaveGuard";
 import WalletArt from "./components/WalletArt";
 import { buildMonthlyReport } from "./lib/report";
 import { downloadReportPdf } from "./lib/reportPdf";
 import { holdUpdateWhile } from "./lib/autoUpdate";
+import BankImport, { callBankImport } from "./components/BankImport";
 import { createSyncEngine, localCopy, hasPendingLocalCopy, clearLocalCopies } from "./lib/syncEngine";
 import { validateBackup, buildBackup } from "./lib/backupValidation";
 import { parseCsvLine, csvRowToTx, buildTxCsv } from "./lib/csv";
@@ -359,7 +360,7 @@ function MainApp({user,setUser}){
 
   const [customCats,setCustomCats]=useState([]);
   const [newCatInput,setNewCatInput]=useState("");
-  const fullCats=useMemo(()=>[...CATS,...customCats],[customCats]);
+  const fullCats=useMemo(()=>[...new Set([...CATS,...customCats])],[customCats]);
   const catColor=c=>{const i=fullCats.indexOf(c);return i>=0?COLORS[i%COLORS.length]:TX3;};
 
   const [walletName,setWalletName]=useState("LaCalle Finance");
@@ -426,7 +427,9 @@ function MainApp({user,setUser}){
     // Sem "bandeira" que pula o salvamento: o desfazer é gravado na nuvem como
     // qualquer outra mudança (antes a tela dizia "Sincronizado" e a nuvem
     // continuava com o estado anterior).
-    setAllTx(prev.tx);setWishes(prev.wishes);setAllInst(prev.inst);setAllPlanned(prev.planned||[]);setCustomCats(prev.customCats||[]);if(prev.trash)setTrash(prev.trash);setAccounts(prev.accounts);
+    // O que veio do banco depois da foto fica: apagado aqui, o registro de importações não o traria de volta.
+    const before=new Set([...prev.tx,...(prev.trash||[]).map(e=>e.item)].map(t=>t.id));
+    setAllTx(cur=>[...cur.filter(t=>t.bankKey&&!before.has(t.id)),...prev.tx]);setWishes(prev.wishes);setAllInst(prev.inst);setAllPlanned(prev.planned||[]);setCustomCats(prev.customCats||[]);if(prev.trash)setTrash(prev.trash);setAccounts(prev.accounts);
   };
 
   const saveTimerRef=useRef(null);
@@ -493,6 +496,21 @@ function MainApp({user,setUser}){
     setSyncStatus(engine.isBusy()||saveTimerRef.current?"saving":"saved");
     return r.status;
   };
+  // ---- Extrato do Itaú (supabase/functions/bank-import) ----
+  // O status só vem para a conta dona da conexão; sem a função implantada, some.
+  const [bankStatus,setBankStatus]=useState(null);
+  const [showBank,setShowBank]=useState(false);
+  const bankInvoke=(name,options)=>supabase.functions.invoke(name,options);
+  useEffect(()=>{
+    if(!isLoaded)return;
+    callBankImport(bankInvoke,{action:"status"}).then(setBankStatus).catch(()=>{});
+  },[isLoaded]);
+  const flushSave=async()=>{
+    if(saveTimerRef.current){clearTimeout(saveTimerRef.current);saveTimerRef.current=null;}
+    const status=await runSave();
+    if(status==="error"||status==="offline")throw new Error("Há mudanças que ainda não subiram. Confira a internet e tente de novo.");
+  };
+  const adoptImport=async()=>{if(await engine.refresh())applyDoc(engine.rebase(docRef.current));};
   const runSaveRef=useRef(runSave);
   runSaveRef.current=runSave;
   const syncStatusRef=useRef(syncStatus);
@@ -675,7 +693,7 @@ function MainApp({user,setUser}){
     const start=all.findIndex(p=>p.hasData);
     return start<0?[]:all.slice(start);
   },[realized,todayISO]);
-  const savingsRate=FinancialEngine.IncomeAnalyzer.savingsRate(balance,totalIn);
+  const savingsRate=FinancialEngine.IncomeAnalyzer.savingsRate(totalIn-totalOut,totalIn);
   const committedIncome=FinancialEngine.IncomeAnalyzer.committedRatio(totalIn,totalOut);
   // Reserva = o guardado nas metas mais o que está investido (pedido de 24/11/2026):
   // só com as metas, quem guarda no CDI aparecia com reserva zero.
@@ -830,7 +848,7 @@ function MainApp({user,setUser}){
   // ==================== HOME INTELIGENTE (Centro de Decisões) ====================
   const freeBalance=useMemo(()=>FinancialEngine.CashFlowAnalyzer.freeBalance({transactions,plannedExpenses,balance,todayISO,currentMonthKey:currentMonthKeyReal}),[transactions,plannedExpenses,balance,todayISO,currentMonthKeyReal]);
   const freeBalanceBreakdown=useMemo(()=>{
-    const futureOut=transactions.filter(t=>t.date>todayISO&&t.type==="Saída"&&t.cat!=="Investimento").reduce((s,t)=>s+t.val,0);
+    const futureOut=transactions.filter(t=>t.date>todayISO&&t.type==="Saída"&&!isInternal(t)).reduce((s,t)=>s+t.val,0);
     const plannedPending=plannedExpenses.filter(p=>PlannedStatus.appliesTo(p,currentMonthKeyReal)).reduce((s,p)=>s+(PlannedStatus.isPending(p,currentMonthKeyReal)?p.val:0),0);
     return{futureOut,plannedPending};
   },[transactions,plannedExpenses,todayISO,currentMonthKeyReal]);
@@ -2148,7 +2166,7 @@ function MainApp({user,setUser}){
           </div>
           <div style={{fontSize:12.5,color:TX2,marginBottom:18,lineHeight:1.5}}>As informações compatíveis serão preservadas. Complete os dados que só existem em Previstos:</div>
           <div style={{display:"flex",flexWrap:"wrap",gap:7,marginBottom:14}}>
-            {fullCats.filter(c=>c!=="Investimento"&&c!=="Salario / Entradas").map(c=>{const cc=catColor(c);return(
+            {fullCats.filter(c=>c!=="Investimento"&&c!==TRANSFER_CAT&&c!=="Salario / Entradas").map(c=>{const cc=catColor(c);return(
               <button key={c} onClick={()=>setTransferWish(p=>({...p,form:{...p.form,cat:c}}))} style={{padding:"7px 12px",borderRadius:R_CHIP,border:"none",fontSize:12,cursor:"pointer",background:transferWish.form.cat===c?cc+"26":tint(0.03),color:transferWish.form.cat===c?cc:TX2,display:"flex",alignItems:"center",gap:5}}><CategoryIcon cat={c}/>{c}</button>
             );})}
           </div>
@@ -2373,6 +2391,8 @@ function MainApp({user,setUser}){
               <button onClick={addAccount} aria-label="Adicionar conta" style={{background:tint(0.05),border:`1px solid ${BD2}`,color:accentText(accent),borderRadius:R_INPUT,padding:"0 18px",cursor:"pointer"}}><Plus size={16}/></button>
             </div>
 
+            {bankStatus?.available&&<BtnGhost onClick={()=>{setShowProfile(false);setShowBank(true);}} style={{width:"100%",paddingInline:12,marginBottom:22}}>Extrato do Itaú</BtnGhost>}
+
             <div style={{fontSize:11,fontWeight:700,letterSpacing:"0.05em",textTransform:"uppercase",color:TX2,marginBottom:10}}>Tamanho dos botões</div>
             <div style={{marginBottom:26}}><DensityToggle/></div>
 
@@ -2410,6 +2430,7 @@ function MainApp({user,setUser}){
             <BtnGhost onClick={()=>setShowProfile(false)} style={{width:"100%",paddingInline:12}}>Fechar</BtnGhost>
         </Modal>
       )}
+      {showBank&&<BankImport invoke={bankInvoke} categories={fullCats} accounts={accounts} onBefore={flushSave} onDone={adoptImport} onClose={()=>setShowBank(false)}/>}
       {selectedCalDay&&(
         <Modal onClose={()=>setSelectedCalDay(null)} maxWidth={400} padding={26} contentStyle={{maxHeight:"80vh"}}>
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
@@ -2558,6 +2579,8 @@ function MainApp({user,setUser}){
             <PageHeader icon={LayoutDashboard} title="Início" subtitle={`${todayLong.charAt(0).toUpperCase()+todayLong.slice(1)} · ${greeting}, ${firstName}`} actions={<span className="only-desktop">{newTxButton(false)}</span>}/>
 
             {resumoDoMes&&<p style={{margin:"-12px 0 0",fontSize:13,color:TX2,maxWidth:"70ch",lineHeight:1.55}}>{resumoDoMes.text}</p>}
+
+            {bankStatus?.connection?.renew&&<p role="alert" style={{margin:0,fontSize:13,color:ERROR,lineHeight:1.55}}>{bankStatus.connection.message}</p>}
 
             {/* ---- Primeiros passos: só para quem ainda não tem nenhum dado ---- */}
             {/* ---- Conta nova, ainda vazia: a carteira aparece e explica que o que entrar aqui fica só nesta conta ---- */}
