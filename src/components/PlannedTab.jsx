@@ -128,7 +128,7 @@ export default function PlannedTab({
             <div>
               <div id="planned-cat-label" style={lbl}>Categoria</div>
               <div role="group" aria-labelledby="planned-cat-label" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                {fullCats.filter(c => c !== "Investimento" && c !== "Salario / Entradas").map(c => (
+                {fullCats.filter(c => c !== "Investimento" && c !== "Transferência" && c !== "Salario / Entradas").map(c => (
                   <button key={c} type="button" aria-pressed={plannedForm.cat === c} onClick={() => setPlannedForm(p => ({ ...p, cat: c }))} className="cat-chip"><CategoryIcon cat={c} />{c}</button>
                 ))}
               </div>

@@ -79,6 +79,7 @@ Resposta: `{"transactions": [{"id", "date", "type", "cat", "desc", "val", "form"
 - O app mostra uma conta por vez. Não some o saldo das contas, a não ser que o Pedro peça o total; `accounts` traz o saldo de cada uma.
 - `income`, `expense` e `balance` são só do mês e só do que já aconteceu (data até hoje). `balance` aqui é entradas menos saídas do mês, não o saldo da conta.
 - `upcoming` são lançamentos com data futura dentro do mês.
+- `"Transferência"` é dinheiro entre contas do próprio Pedro: muda `currentBalance`, mas não conta em `income` nem em `expense`. Use `type` `"Saída"` na conta de onde sai e `"Entrada"` na que recebe.
 - Investimento não conta como gasto nem entrada. `invested` é aportes menos resgates do mês. Rendimento (`invTipo: "Rendimento"`) não entra em saldo nenhum: o dinheiro fica no investimento.
 
 ## Corrigir um lançamento

@@ -66,6 +66,17 @@ describe("ciclo de salvamento pela tela", () => {
     expect(h.storage.peek().tx[0].val).toBe(45);
   });
 
+  test("desfazer não apaga o que o banco importou depois", async () => {
+    await openApp();
+    await addTransaction("Lançado sem querer", "10,00");
+    await waitFor(() => expect(h.storage.peek()?.tx?.length).toBe(1), SAVE_WAIT);
+    h.storage.writeFromElsewhere(d => { d.tx.push({ ...tx(999, "Do extrato"), source: "itau", bankKey: "itau-x", updatedAt: Date.now() }); });
+    document.dispatchEvent(new Event("visibilitychange"));
+    await screen.findByText("Do extrato");
+    fireEvent.click(screen.getByTitle(/Desfazer/));
+    await waitFor(() => expect(h.storage.peek().tx.map(t => t.desc)).toEqual(["Do extrato"]), SAVE_WAIT);
+  });
+
   test("desfazer é gravado na nuvem, não só na tela", async () => {
     await openApp();
     await addTransaction("Lançado sem querer", "10,00");

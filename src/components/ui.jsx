@@ -6,7 +6,7 @@
 // importa daqui em vez de redefinir os mesmos componentes.
 // ============================================================================
 import { useState, useRef, useEffect, forwardRef, Component, useId, createContext, useContext } from "react";
-import { Check, ChevronDown, ChevronUp, Info, Lightbulb, TrendingUp, ArrowRight, ArrowUp, ArrowDown, Minus, AlertTriangle, Gamepad2, UtensilsCrossed, CarFront, ShoppingBag, Shirt, Laptop, HeartPulse, GraduationCap, Wallet, Package, Repeat, HandCoins, Gift, Tag } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, Info, Lightbulb, TrendingUp, ArrowRight, ArrowUp, ArrowDown, Minus, AlertTriangle, Gamepad2, UtensilsCrossed, CarFront, ShoppingBag, Shirt, Laptop, HeartPulse, GraduationCap, Wallet, Package, Repeat, HandCoins, Gift, Tag, ArrowLeftRight } from "lucide-react";
 import { fmt } from "../lib/financialEngine";
 import { sanitizeMoneyInput } from "../lib/money";
 import { CARD, BD, BD2, TX, TX2, TX3, BRAND, R_CARD, R_BTN, R_CHIP, R_MODAL, SH_SM, SH_LG, cardStyle, useAccent, NUM_FONT, EASE_OUT, SUCCESS, WARNING, ERROR, DUR_DATA, MUTED, SUCCESS_SURFACE, DANGER_SURFACE, ERROR_BG, accentSurface, accentText, C2, WARNING_SURFACE, tint, LINK, accentGradient, pillGradient, tileGradient, onAccent, iconTile } from "../lib/theme";
@@ -436,7 +436,7 @@ const CAT_ICONS={
   "Lazer":Gamepad2,"Alimentação":UtensilsCrossed,"Transporte":CarFront,"Desejos":ShoppingBag,"Roupas":Shirt,
   "Tecnologia":Laptop,"Saude / Cuidados Pessoais":HeartPulse,"Educação":GraduationCap,
   "Salario / Entradas":Wallet,"Outros":Package,"Investimento":TrendingUp,"Assinaturas":Repeat,
-  "Rembolsos":HandCoins,"Presentes":Gift,
+  "Rembolsos":HandCoins,"Presentes":Gift,"Transferência":ArrowLeftRight,
 };
 export const CatColorContext=createContext(()=>TX2);
 

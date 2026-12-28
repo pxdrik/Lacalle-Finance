@@ -11,6 +11,7 @@
 // quebrar nada da interface visual.
 // ============================================================================
 
+import { TRANSFER_CAT } from "./validation.js";
 import { P } from "./palette.js"; // cores de estado das linhas de cálculo, no tema do app
 
 const MONTHS_ARR=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
@@ -136,9 +137,11 @@ export const PlannedStatus={
 // Vive aqui fora, junto de PlannedStatus, porque FinancialEngine e
 // InsightEngine são IIFEs separadas e as duas precisam da mesma regra.
 export const FLOW={RECEITA:"receita",DESPESA:"despesa",INTERNA:"interna"};
+// Investimento e transferência própria: o dinheiro só muda de lugar.
+export const isInternal=t=>t.cat==="Investimento"||t.cat===TRANSFER_CAT;
 export const flowOf=t=>{
   if(!t)return FLOW.INTERNA;
-  if(t.cat==="Investimento")return FLOW.INTERNA;
+  if(isInternal(t))return FLOW.INTERNA;
   return t.type==="Entrada"?FLOW.RECEITA:FLOW.DESPESA;
 };
 export const isReceita=t=>flowOf(t)===FLOW.RECEITA;
@@ -201,8 +204,8 @@ export const monthProgress=(todayISO,refMonthKey)=>{
 };
 
 export const FinancialEngine=(()=>{
-  const isSaidaReal=t=>t.type==="Saída"&&t.cat!=="Investimento";
-  const isEntradaReal=t=>t.type==="Entrada"&&t.cat!=="Investimento";
+  const isSaidaReal=t=>t.type==="Saída"&&!isInternal(t);
+  const isEntradaReal=t=>t.type==="Entrada"&&!isInternal(t);
   const isAporte=t=>t.cat==="Investimento"&&((t.invTipo==="Aporte")||(!t.invTipo&&t.type==="Saída"));
   const isResgate=t=>t.cat==="Investimento"&&((t.invTipo==="Resgate")||(!t.invTipo&&t.type==="Entrada"));
   const sumVal=arr=>arr.reduce((s,t)=>s+t.val,0);
@@ -296,7 +299,9 @@ export const FinancialEngine=(()=>{
       const ap=sumVal(tx.filter(isAporte));
       const re=sumVal(tx.filter(isResgate));
       const totalOut=nI+ap-re;
-      return{totalIn,totalOut,balance:totalIn-totalOut};
+      // Transferência própria fica fora de entradas e saídas, mas muda o saldo.
+      const moved=sumVal(tx.filter(t=>t.cat===TRANSFER_CAT).map(t=>({val:t.type==="Entrada"?t.val:-t.val})));
+      return{totalIn,totalOut,balance:totalIn-totalOut+moved};
     },
     // Patrimônio (saldo + líquido investido, a mesma conta do Início) no fim
     // de cada um dos `n` meses que terminam em `endMonthKey`. Só o realizado:
@@ -318,7 +323,7 @@ export const FinancialEngine=(()=>{
         const mk=monthKey(t.date);
         if(!m[mk])m[mk]={month:mk,in:0,out:0,balance:0};
         if(t.cat==="Investimento"){if(t.invTipo==="Aporte")m[mk].out+=t.val;}
-        else{if(t.type==="Entrada")m[mk].in+=t.val;else m[mk].out+=t.val;}
+        else if(t.cat!==TRANSFER_CAT){if(t.type==="Entrada")m[mk].in+=t.val;else m[mk].out+=t.val;}
       });
       Object.values(m).forEach(r=>r.balance=r.in-r.out);
       return Object.values(m).sort((a,b)=>monthIndex(a.month)-monthIndex(b.month));
@@ -382,7 +387,7 @@ export const FinancialEngine=(()=>{
       return horizons.map(d=>({days:d,value:CashFlowAnalyzer.projectionAt({transactions,plannedExpenses,balance,todayISO,currentMonthKey,daysAhead:d})}));
     },
     freeBalance({transactions,plannedExpenses,balance,todayISO,currentMonthKey}){
-      const futureOut=transactions.filter(t=>t.date>todayISO&&t.type==="Saída"&&t.cat!=="Investimento").reduce((s,t)=>s+t.val,0);
+      const futureOut=transactions.filter(t=>t.date>todayISO&&t.type==="Saída"&&!isInternal(t)).reduce((s,t)=>s+t.val,0);
       const plannedPending=plannedExpenses.filter(p=>PlannedStatus.appliesTo(p,currentMonthKey)).reduce((s,p)=>s+(PlannedStatus.isPending(p,currentMonthKey)?p.val:0),0);
       return balance-futureOut-plannedPending;
     },
@@ -539,7 +544,7 @@ export const FinancialEngine=(()=>{
     fixedVarSplit(filteredTx){
       let fixed=0,variavel=0;
       filteredTx.forEach(t=>{
-        if(t.type!=="Saída"||t.cat==="Investimento")return;
+        if(t.type!=="Saída"||isInternal(t))return;
         if(t.fixed==="Fixa")fixed+=t.val;else variavel+=t.val;
       });
       return{fixed,variavel};
@@ -681,12 +686,12 @@ export const FinancialEngine=(()=>{
     },
     nextEvents({transactions,todayISO}){
       const futureSorted=[...transactions].filter(t=>t.date>todayISO).sort((a,b)=>a.date.localeCompare(b.date));
-      const proximaConta=futureSorted.find(t=>t.type==="Saída"&&t.cat!=="Investimento"&&!t.installmentId);
-      const proximaReceita=futureSorted.find(t=>t.type==="Entrada"&&t.cat!=="Investimento");
+      const proximaConta=futureSorted.find(t=>t.type==="Saída"&&!isInternal(t)&&!t.installmentId);
+      const proximaReceita=futureSorted.find(t=>t.type==="Entrada"&&!isInternal(t));
       const proximaParcela=futureSorted.find(t=>t.installmentId);
-      const saidas=futureSorted.filter(t=>t.type==="Saída"&&t.cat!=="Investimento");
+      const saidas=futureSorted.filter(t=>t.type==="Saída"&&!isInternal(t));
       const maiorPagamento=saidas.length?[...saidas].sort((a,b)=>b.val-a.val)[0]:null;
-      const entradas=futureSorted.filter(t=>t.type==="Entrada"&&t.cat!=="Investimento");
+      const entradas=futureSorted.filter(t=>t.type==="Entrada"&&!isInternal(t));
       const maiorEntrada=entradas.length?[...entradas].sort((a,b)=>b.val-a.val)[0]:null;
       return{proximaConta,proximaReceita,proximaParcela,maiorPagamento,maiorEntrada};
     },
@@ -1032,7 +1037,7 @@ export const InsightEngine=(()=>{
     const currentIdx=monthIndex(currentMonthKey);
     const byCat={};
     transactions.forEach(t=>{
-      if(t.type!=="Saída"||t.cat==="Investimento")return;
+      if(t.type!=="Saída"||isInternal(t))return;
       if(!byCat[t.cat])byCat[t.cat]={monthly:{}};
       const mk=monthKey(t.date);
       byCat[t.cat].monthly[mk]=(byCat[t.cat].monthly[mk]||0)+t.val;
@@ -1057,7 +1062,7 @@ export const InsightEngine=(()=>{
   const monthlyCategoryTotals=(transactions,maxDay=null)=>{
     const m={};
     transactions.forEach(t=>{
-      if(t.type!=="Saída"||t.cat==="Investimento")return;
+      if(t.type!=="Saída"||isInternal(t))return;
       if(maxDay!==null){
         const d=dayOfMonthOf(t.date);
         if(d===null||d>maxDay)return;
