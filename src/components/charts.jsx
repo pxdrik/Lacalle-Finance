@@ -152,3 +152,50 @@ export function IncomeExpenseChart({ data, height = 180 }) {
     </div>
   );
 }
+
+/**
+ * Uma série por mês, em barras. `data`: [{month, value}]. Tocar numa barra a
+ * escolhe (no celular não há tooltip); quem chama escreve o valor dela.
+ */
+export function MonthBarChart({ data, color, selected, onSelect, height = 170, caption }) {
+  const [ref, W] = useWidth();
+  const H = height, L = 34, B = 22, T = 18;
+  const max = niceMax(Math.max(0, ...data.map(d => d.value)));
+  const y = v => T + (H - T - B) * (1 - v / max);
+  const step = W > L ? (W - L) / Math.max(1, data.length) : 0;
+  const bw = Math.max(4, Math.min(24, step * 0.6));
+  return (
+    <div>
+      <div ref={ref} style={{ width: "100%" }}>
+        {W > 0 && (
+          <svg width={W} height={H} aria-hidden="true" style={{ display: "block", overflow: "visible" }}>
+            {[0, max / 2, max].map(v => (
+              <g key={v}>
+                <line x1={L} x2={W} y1={y(v)} y2={y(v)} stroke={BD} />
+                <text x={L - 6} y={y(v) + 3} textAnchor="end" fontSize="10" fill={TX3} fontFamily={NUM_FONT}>{short(v)}</text>
+              </g>
+            ))}
+            {data.map((d, i) => {
+              const cx = L + step * i + step / 2, on = d.month === selected;
+              const top = y(d.value), r = Math.min(4, bw / 2, y(0) - top);
+              return (
+                <g key={d.month} onClick={() => onSelect(d.month)} style={{ cursor: "pointer" }}>
+                  {/* alvo do toque: a coluna inteira, não só a barra */}
+                  <rect x={L + step * i} y={0} width={step} height={H} fill="transparent" />
+                  {d.value > 0 && <path d={`M${cx - bw / 2},${y(0)}V${top + r}Q${cx - bw / 2},${top} ${cx - bw / 2 + r},${top}H${cx + bw / 2 - r}Q${cx + bw / 2},${top} ${cx + bw / 2},${top + r}V${y(0)}Z`} fill={color} opacity={on ? 1 : 0.55} />}
+                  <text x={cx} y={H - 6} textAnchor="middle" fontSize="10.5" fill={on ? TX : TX3} fontWeight={on ? 600 : 400}>{d.month.split("/")[0]}</text>
+                  {on && <text x={cx} y={top - 5} textAnchor="middle" fontSize="9.5" fill={TX} fontFamily={NUM_FONT}>{short(d.value)}</text>}
+                </g>
+              );
+            })}
+          </svg>
+        )}
+      </div>
+      <table style={VISUALLY_HIDDEN}>
+        <caption>{caption}</caption>
+        <thead><tr><th>Mês</th><th>Valor</th></tr></thead>
+        <tbody>{data.map(d => <tr key={d.month}><td>{d.month}</td><td>{fmt(d.value)}</td></tr>)}</tbody>
+      </table>
+    </div>
+  );
+}

@@ -8,6 +8,7 @@ import { fmt, FinancialEngine, formatMonths } from "../lib/financialEngine";
 import { parseNum } from "../lib/validation";
 import { formatDay } from "../lib/dates";
 import { IncomeExpenseChart } from "./charts";
+import TaxesView from "./TaxesView";
 
 const WEEKDAYS_PT = ["D", "S", "T", "Q", "Q", "S", "S"];
 
@@ -20,8 +21,8 @@ const YEAR_SUMMARY_COLUMNS = [
   { key: "delta", label: "Var. vs mês anterior", align: "right", width: 170, numeric: true },
 ];
 
-// Aba "Planejamento" (6 sub-abas: geral/calendário/timeline/metas/decisões/
-// ano) — extraída de LacalleFinance.jsx (Fase 2, código-motion puro, sem
+// Aba "Planejamento" (7 sub-abas: geral/impostos/calendário/timeline/metas/
+// decisões/ano) — extraída de LacalleFinance.jsx (Fase 2, código-motion puro, sem
 // mudança de comportamento). Um único arquivo monolítico, conforme a
 // alternativa aceitável do plano (as sub-abas têm dados quase disjuntos
 // entre si, mas dividir em 7 arquivos aumentaria o risco de transcrição
@@ -49,7 +50,7 @@ export default function PlanningTab({
       <PageHeader icon={CalendarDays} title="Planejamento" subtitle="O futuro do seu dinheiro, a partir do que você já cadastrou" />
 
       <Segmented ariaLabel="Seções do planejamento" scroll value={planTab} onChange={setPlanTab}
-        options={[["geral", "Visão Geral"], ["calendario", "Calendário"], ["timeline", "Timeline"], ["metas", "Metas"], ["decisoes", "Decisões"], ["ano", "Visão Anual"]].map(([v, label]) => ({ value: v, label, tone: "accent" }))} />
+        options={[["geral", "Visão Geral"], ["impostos", "Impostos"], ["calendario", "Calendário"], ["timeline", "Timeline"], ["metas", "Metas"], ["decisoes", "Decisões"], ["ano", "Visão Anual"]].map(([v, label]) => ({ value: v, label, tone: "accent" }))} />
 
       {planTab === "geral" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -122,6 +123,8 @@ export default function PlanningTab({
           </Card>
         </div>
       )}
+
+      {planTab === "impostos" && <TaxesView transactions={transactions} todayISO={todayISO} accent={accent} />}
 
       {planTab === "calendario" && (
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>

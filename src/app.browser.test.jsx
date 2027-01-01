@@ -878,3 +878,37 @@ describe("teste de uso de 24/11/2026", () => {
     expect(picks.map(b => b.textContent).filter(t => /game ?pass/i.test(t))).toHaveLength(1);
   });
 });
+
+describe("aba Impostos", () => {
+  const gasto = (id, date, cat, desc, val) => ({ ...tx(id, desc, val), date, cat });
+  const dados = { tx: [gasto(1, "2026-09-10", "Saude / Cuidados Pessoais", "Perfume", 100), gasto(2, "2026-10-02", "Roupas", "Calça", 200), gasto(3, "2026-10-03", "Transporte", "Metrô", 50)] };
+  const abrir = async () => {
+    render(<StrictMode><Root /></StrictMode>);
+    const barra = within(await screen.findByRole("navigation", { name: "Seções no celular" }, { timeout: 8000 }));
+    fireEvent.click(barra.getByRole("button", { name: /Planos/ }));
+    const secoes = within(await screen.findByRole("group", { name: "Seções do planejamento" }));
+    fireEvent.click(secoes.getByRole("button", { name: "Impostos" }));
+    await screen.findByRole("heading", { name: "Imposto estimado nos gastos" });
+  };
+
+  for (const width of PHONE_WIDTHS) {
+    test(`${width}px: cabe na tela e o toque na barra troca o mês`, async () => {
+      h.storage = createFakeStorage(dados); await setViewport(width, 800);
+      await abrir();
+      const status = () => screen.getAllByRole("status").find(n => n.textContent.includes("de imposto em")).textContent;
+      expect(status()).toContain("out/26");
+      const setembro = [...document.querySelectorAll(".main-content svg g")].find(g => g.textContent.startsWith("set"));
+      fireEvent.click(setembro);
+      expect(status()).toContain("set/26");
+      expect(status()).toContain(fmt(69.13));
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    });
+  }
+
+  test("sem problema de contraste nem de marcação", async () => {
+    h.storage = createFakeStorage(dados); await setViewport(390, 800);
+    await abrir();
+    await Promise.all(document.getAnimations().filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished.catch(() => {})));
+    expect(await axeViolations()).toEqual([]);
+  });
+});
