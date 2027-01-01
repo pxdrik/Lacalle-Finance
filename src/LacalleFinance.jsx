@@ -637,7 +637,7 @@ function MainApp({user,setUser}){
   // Gasto por categoria: alimenta o Dashboard ("onde seu dinheiro foi") e o
   // insight de maior categoria — ambos globais. Antes saía de `filtered`, então
   // um filtro esquecido na aba Transações reescrevia o Dashboard inteiro.
-  const catDataGlobal=useMemo(()=>FinancialEngine.ExpenseAnalyzer.byCategory(realized,invNet),[realized,invNet]);
+  const catDataGlobal=useMemo(()=>FinancialEngine.ExpenseAnalyzer.byCategory(realized,FinancialEngine.CashFlowAnalyzer.netContributed(realized)),[realized]);
   const groupedByDate=useMemo(()=>{const g={};[...filtered].forEach(t=>{if(!g[t.date])g[t.date]=[];g[t.date].push(t);});return Object.entries(g).sort((a,b)=>b[0].localeCompare(a[0]));},[filtered]);
   const txMap=useMemo(()=>new Map(transactions.map(t=>[t.id,t])),[transactions]);
   const instStats=useMemo(()=>FinancialEngine.BudgetAnalyzer.installmentStats(installments,txMap,todayFn()),[installments,txMap]);
@@ -874,7 +874,7 @@ function MainApp({user,setUser}){
     "Receita comprometida":{factors:["Despesas totais, incluindo aportes","Receitas totais do período"],improve:["Renegociar dívidas e assinaturas","Reduzir despesas fixas"]},
     "Gasto fixo":{factors:["Transações marcadas como 'Fixa'"],improve:["Revisar assinaturas e contas recorrentes","Buscar planos mais baratos"]},
     "Gasto variável":{factors:["Transações marcadas como 'Variável'"],improve:["Acompanhar os gastos do dia a dia","Definir um limite mensal por categoria"]},
-    "Patrimônio líquido":{factors:["Saldo disponível","Valor líquido investido (aportes menos resgates)"],improve:["Aumentar aportes mensais","Evitar resgates desnecessários"]},
+    "Patrimônio líquido":{factors:["Saldo disponível","Valor líquido investido (aportes e rendimentos menos resgates)"],improve:["Aumentar aportes mensais","Evitar resgates desnecessários"]},
     "Saldo disponível":{factors:["Receitas menos despesas do período selecionado"],improve:["Aumentar receitas","Reduzir despesas não essenciais"]},
     "Reserva financeira":{factors:["Total guardado em metas","Gasto médio mensal dos últimos meses"],improve:["Aumentar o valor guardado nas metas","Priorizar uma reserva de emergência"]},
   };
@@ -2710,7 +2710,7 @@ function MainApp({user,setUser}){
                     <SectionTitle>Investimentos</SectionTitle>
                     <Card style={{boxShadow:"none",padding:"6px 16px"}}>
                       <ul className="home-list">
-                        {row("inv-total","Total investido",null,fmt(investmentStats.aportes))}
+                        {row("inv-total","Total investido",null,fmt(invNet))}
                         {row("inv-rend","Rentabilidade cadastrada",null,fmt(investmentStats.rendimentos),SUCCESS)}
                         {investmentParticipacao!==null&&row("inv-part","Participação no patrimônio",null,`${investmentParticipacao}%`)}
                       </ul>

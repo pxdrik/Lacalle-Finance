@@ -279,17 +279,25 @@ export const FinancialEngine=(()=>{
     return positive.map(([cat,v])=>({label:labelFor(cat),value:total*(v/sum),cat,kind:"estimado"}));
   };
 
+  // Soma por dia: aportes (e rendimentos) menos resgates, sem passar de zero.
+  // Resgate maior que o registrado é dinheiro aplicado antes do primeiro
+  // lançamento. Por dia, para resgatar e reaplicar não depender da ordem.
+  const investedPosition=(tx,withYield)=>{
+    const byDay={};
+    tx.forEach(t=>{
+      if(t.cat!=="Investimento")return;
+      const delta=isAporte(t)||(withYield&&t.invTipo==="Rendimento")?t.val:isResgate(t)?-t.val:0;
+      byDay[t.date]=(byDay[t.date]||0)+delta;
+    });
+    const total=Object.keys(byDay).sort().reduce((pos,d)=>Math.max(0,pos+byDay[d]),0);
+    return Math.round(total*100)/100;
+  };
+
   const CashFlowAnalyzer={
-    investmentNet(tx){
-      const inv=[...tx.filter(t=>t.cat==="Investimento")].sort((a,b)=>a.date.localeCompare(b.date));
-      let pool=0,net=0;
-      for(const t of inv){
-        const a=isAporte(t),r=isResgate(t);
-        if(r)pool+=t.val;
-        else if(a){const fp=Math.min(pool,t.val);pool-=fp;net+=t.val-fp;}
-      }
-      return Math.max(0,net);
-    },
+    // O que está investido hoje: Patrimônio, reserva e "Total investido".
+    investmentNet(tx){return investedPosition(tx,true);},
+    // Só o dinheiro que saiu da conta para investir (sem o rendimento).
+    netContributed(tx){return investedPosition(tx,false);},
     totals(tx){
       const totalIn=sumVal(tx.filter(isEntradaReal));
       const nI=sumVal(tx.filter(isSaidaReal));
@@ -317,8 +325,9 @@ export const FinancialEngine=(()=>{
       tx.forEach(t=>{
         const mk=monthKey(t.date);
         if(!m[mk])m[mk]={month:mk,in:0,out:0,balance:0};
-        if(t.cat==="Investimento"){if(t.invTipo==="Aporte")m[mk].out+=t.val;}
-        else{if(t.type==="Entrada")m[mk].in+=t.val;else m[mk].out+=t.val;}
+        // Aporte e resgate só mudam o dinheiro de lugar: não são gasto nem receita.
+        if(isReceita(t))m[mk].in+=t.val;
+        else if(isDespesa(t))m[mk].out+=t.val;
       });
       Object.values(m).forEach(r=>r.balance=r.in-r.out);
       return Object.values(m).sort((a,b)=>monthIndex(a.month)-monthIndex(b.month));
